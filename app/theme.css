@@ -1,0 +1,449 @@
+/* ==========================================================================
+   MockMind — theme.css
+   Design tokens only. No selectors besides :root.
+   Palette: deep navy + white text, sky-cyan accent. NO purple anywhere.
+   ========================================================================== */
+
+:root {
+  color-scheme: dark;
+
+  /* ---- Surfaces (navy scale) ---- */
+  --bg:            #0a1020;   /* page background */
+  --bg-elevated:   #0e1730;   /* sidebar, header */
+  --surface:       #131e3a;   /* cards, panels */
+  --surface-2:     #1a2748;   /* hovered / nested surfaces */
+  --code-bg:       #070c18;   /* code blocks, terminal feel */
+
+  /* ---- Borders ---- */
+  --border:        #243357;
+  --border-strong: #34476f;
+
+  /* ---- Text ---- */
+  --text:          #ffffff;
+  --text-muted:    #a9b6d3;
+  --text-subtle:   #7f90b3;
+
+  /* ---- Accent (sky / cyan) ---- */
+  --accent:        #38bdf8;
+  --accent-hover:  #7dd3fc;
+  --accent-soft:   rgba(56, 189, 248, 0.14);
+  --accent-ink:    #04111f;   /* text on top of accent */
+
+  /* ---- Status ---- */
+  --success:       #34d399;
+  --success-soft:  rgba(52, 211, 153, 0.14);
+  --warning:       #fbbf24;
+  --warning-soft:  rgba(251, 191, 36, 0.14);
+  --danger:        #f87171;
+  --danger-soft:   rgba(248, 113, 113, 0.14);
+
+  /* ---- Typography ---- */
+  --font-display: var(--font-bricolage), "Bricolage Grotesque", system-ui, sans-serif;
+  --font-body:    var(--font-abel), "Abel", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono:    var(--font-jetbrains), "JetBrains Mono", ui-monospace, "Cascadia Code", Consolas, monospace;
+
+  /* Fluid type scale (min @ 360px → max @ 1280px) */
+  --text-xs:   clamp(0.75rem, 0.73rem + 0.1vw, 0.8125rem);
+  --text-sm:   clamp(0.875rem, 0.85rem + 0.12vw, 0.9375rem);
+  --text-base: clamp(1.0625rem, 1.03rem + 0.15vw, 1.1875rem); /* Abel runs small, so base is a touch larger */
+  --text-lg:   clamp(1.2rem, 1.14rem + 0.3vw, 1.4rem);
+  --text-xl:   clamp(1.45rem, 1.3rem + 0.7vw, 1.9rem);
+  --text-2xl:  clamp(1.8rem, 1.5rem + 1.4vw, 2.6rem);
+  --text-3xl:  clamp(2.2rem, 1.7rem + 2.4vw, 3.6rem);
+  --text-4xl:  clamp(2.7rem, 1.9rem + 3.8vw, 5rem);
+
+  /* ---- Spacing (4px base) ---- */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+  --space-7: 3rem;
+  --space-8: 4.5rem;
+  --space-9: 6rem;
+
+  /* ---- Radius ---- */
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 16px;
+  --radius-pill: 999px;
+
+  /* ---- Shadows / glow ---- */
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4);
+  --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.45);
+  --shadow-lg: 0 20px 48px rgba(0, 0, 0, 0.55);
+  --glow:      0 0 0 3px rgba(56, 189, 248, 0.35);
+
+  /* ---- Layout ---- */
+  --container-sm: 640px;
+  --container-md: 880px;
+  --container-lg: 1120px;
+  --container-xl: 1280px;
+  --gutter: clamp(1rem, 0.5rem + 2.5vw, 2rem);
+  --header-h: 60px;
+  --sidebar-w: 260px;
+
+  /* ---- Motion ---- */
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --dur-fast: 120ms;
+  --dur: 200ms;
+
+  /* ---- Z-index ---- */
+  --z-header: 40;
+  --z-sidebar: 50;
+  --z-modal: 100;
+  --z-toast: 120;
+}
+
+
+
+/* ANIMATIONS */
+/* ==========================================================================
+   MockMind — animations.css
+   Sits on top of theme.css + globals.css. Uses ONLY your tokens
+   (--bg, --accent, --surface, --border ...). Navy + sky-cyan, no purple.
+
+   Import order in globals.css (bottom of the @import list):
+     @import "./theme.css";
+     @import "./animations.css";
+
+   Background markup (put once in app/layout.tsx, first child of <body>):
+     <div className="mm-bg" aria-hidden="true">
+       <i className="mm-aurora a" /><i className="mm-aurora b" /><i className="mm-aurora c" />
+       <div className="mm-code mm-code-l" /><div className="mm-code mm-code-r" />
+       <i className="mm-dot" /><i className="mm-dot" /><i className="mm-dot" />
+       <i className="mm-dot" /><i className="mm-dot" /><i className="mm-dot" />
+     </div>
+   ========================================================================== */
+
+:root {
+  /* extra tones, same hue family as --accent */
+  --cyan-deep:  #0ea5e9;
+  --cyan-glow:  rgba(56, 189, 248, 0.45);
+  --teal:       #2dd4bf;
+  --ice:        #bae6fd;
+  --grad-accent: linear-gradient(110deg, var(--cyan-deep), var(--accent), var(--teal));
+}
+
+/* ==========================================================================
+   1. ANIMATED BACKGROUND
+   ========================================================================== */
+.mm-bg {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  margin: 0;
+  overflow: hidden;
+  pointer-events: none;
+  background:
+    radial-gradient(1100px 650px at 50% -10%, #12234a 0%, transparent 62%),
+    linear-gradient(180deg, var(--bg-elevated), var(--bg));
+}
+.mm-bg * { margin: 0; } /* beats the global `* { margin }` rule */
+
+/* 1a. moving grid */
+.mm-bg::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(56, 189, 248, 0.10) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(56, 189, 248, 0.10) 1px, transparent 1px);
+  background-size: 56px 56px;
+  -webkit-mask-image: radial-gradient(ellipse 75% 65% at 50% 35%, #000 15%, transparent 78%);
+          mask-image: radial-gradient(ellipse 75% 65% at 50% 35%, #000 15%, transparent 78%);
+  animation: mm-grid 16s linear infinite;
+}
+/* 1b. vignette + slow scan line */
+.mm-bg::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(180deg, transparent 0%, var(--cyan-glow) 50%, transparent 100%) 0 -40% / 100% 30% no-repeat,
+    radial-gradient(ellipse at center, transparent 50%, rgba(3, 7, 18, 0.7) 100%);
+  opacity: 0.9;
+  animation: mm-scan 9s ease-in-out infinite;
+}
+
+/* 1c. aurora blobs */
+.mm-aurora {
+  position: absolute;
+  display: block;
+  width: 46vmax;
+  height: 46vmax;
+  border-radius: 50%;
+  filter: blur(100px);
+  will-change: transform;
+}
+.mm-aurora.a { top: -20%; left: -12%; background: var(--cyan-deep); opacity: 0.30; animation: mm-drift-a 24s ease-in-out infinite alternate; }
+.mm-aurora.b { bottom: -25%; right: -14%; background: var(--teal);   opacity: 0.16; animation: mm-drift-b 28s ease-in-out infinite alternate; }
+.mm-aurora.c { top: 35%; left: 38%; width: 28vmax; height: 28vmax; background: var(--accent); opacity: 0.12; animation: mm-drift-c 32s ease-in-out infinite alternate; }
+
+/* 1d. scrolling code columns (pure CSS text, duplicated via ::before/::after for a seamless loop) */
+.mm-code {
+  position: absolute;
+  top: 0;
+  width: 32vw;
+  display: flex;
+  flex-direction: column;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  line-height: 2;
+  white-space: pre;
+  color: rgba(125, 211, 252, 0.22);
+  user-select: none;
+  animation: mm-code-up 45s linear infinite;
+}
+.mm-code::before,
+.mm-code::after { content: var(--code); display: block; }
+
+.mm-code-l {
+  left: 2vw;
+  -webkit-mask-image: linear-gradient(90deg, #000 20%, transparent);
+          mask-image: linear-gradient(90deg, #000 20%, transparent);
+  --code:
+    "class ResumeAnalyzer:\A"
+    "  def __init__(self, resume):\A"
+    "    self.resume = resume\A"
+    "  def ats_score(self):\A"
+    "    return model.score(self.resume)\A \A"
+    "const questions = await generate({\A"
+    "  role: 'SDE',\A"
+    "  difficulty: 'medium',\A"
+    "});\A \A"
+    "SELECT * FROM interviews\A"
+    "WHERE user_id = :id\A"
+    "ORDER BY created_at DESC;\A \A"
+    "async function rewrite(resume) {\A"
+    "  return groq.chat(resume);\A"
+    "}\A \A";
+}
+.mm-code-r {
+  right: 2vw;
+  text-align: right;
+  animation-duration: 60s;
+  animation-direction: reverse;
+  -webkit-mask-image: linear-gradient(270deg, #000 20%, transparent);
+          mask-image: linear-gradient(270deg, #000 20%, transparent);
+  --code:
+    "def embed(text):\A"
+    "  return pinecone.upsert(text)\A \A"
+    "router.post('/interview', auth,\A"
+    "  async (req, res) => {\A"
+    "    res.json(await start(req.body));\A"
+    "});\A \A"
+    "export default function Report() {\A"
+    "  return <Analytics />;\A"
+    "}\A \A"
+    "for q in questions:\A"
+    "  feedback = evaluate(q, answer)\A \A"
+    "model User {\A"
+    "  id    String @id\A"
+    "  email String @unique\A"
+    "}\A \A";
+}
+
+/* 1e. rising particles */
+.mm-dot {
+  position: absolute;
+  bottom: -12px;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 12px var(--accent);
+  opacity: 0;
+  animation: mm-rise 15s linear infinite;
+}
+.mm-dot:nth-of-type(1) { left: 10%; animation-delay: 0s; }
+.mm-dot:nth-of-type(2) { left: 27%; animation-delay: 3s;  background: var(--teal); box-shadow: 0 0 12px var(--teal); }
+.mm-dot:nth-of-type(3) { left: 46%; animation-delay: 6s; }
+.mm-dot:nth-of-type(4) { left: 62%; animation-delay: 2s;  background: var(--ice);  box-shadow: 0 0 12px var(--ice); }
+.mm-dot:nth-of-type(5) { left: 79%; animation-delay: 8s; }
+.mm-dot:nth-of-type(6) { left: 92%; animation-delay: 5s;  background: var(--teal); box-shadow: 0 0 12px var(--teal); }
+
+/* ==========================================================================
+   2. KEYFRAMES
+   ========================================================================== */
+@keyframes mm-grid    { to { background-position: 0 56px, 56px 0; } }
+@keyframes mm-scan    { 0%,100% { background-position: 0 -40%, 0 0; } 50% { background-position: 0 140%, 0 0; } }
+@keyframes mm-drift-a { to { transform: translate(18vw, 14vh) scale(1.15); } }
+@keyframes mm-drift-b { to { transform: translate(-16vw, -12vh) scale(1.2); } }
+@keyframes mm-drift-c { to { transform: translate(-20vw, 10vh) scale(0.85); } }
+@keyframes mm-code-up { to { transform: translateY(-50%); } }
+@keyframes mm-rise {
+  0%   { transform: translateY(0);      opacity: 0; }
+  10%  { opacity: 0.9; }
+  100% { transform: translateY(-110vh); opacity: 0; }
+}
+@keyframes mm-fade-up  { from { opacity: 0; transform: translateY(24px); } }
+@keyframes mm-fade-in  { from { opacity: 0; } }
+@keyframes mm-pop      { from { opacity: 0; transform: scale(0.94); } }
+@keyframes mm-float    { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
+@keyframes mm-pulse    { 0% { box-shadow: 0 0 0 0 var(--cyan-glow); } 100% { box-shadow: 0 0 0 12px transparent; } }
+@keyframes mm-flow     { to { background-position: 300% 0; } }
+@keyframes mm-sweep    { to { transform: translateX(260%) skewX(-20deg); } }
+@keyframes mm-blink    { 50% { opacity: 0; } }
+@keyframes mm-spin     { to { --mm-angle: 360deg; } }
+@keyframes mm-stripes  { to { background-position: 28px 0; } }
+
+@property --mm-angle { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
+
+/* ==========================================================================
+   3. ENTRANCE UTILITIES  (use on hero / page header, not on every card)
+   ========================================================================== */
+.anim-fade-up { animation: mm-fade-up 0.8s var(--ease) both; animation-delay: var(--delay, 0s); }
+.anim-fade-in { animation: mm-fade-in 0.8s var(--ease) both; animation-delay: var(--delay, 0s); }
+.anim-pop     { animation: mm-pop 0.5s var(--ease) both;     animation-delay: var(--delay, 0s); }
+.anim-float   { animation: mm-float 5s ease-in-out infinite; }
+
+/* children enter one after another */
+.anim-stagger > * { animation: mm-fade-up 0.8s var(--ease) both; }
+.anim-stagger > *:nth-child(1) { animation-delay: 0.05s; }
+.anim-stagger > *:nth-child(2) { animation-delay: 0.15s; }
+.anim-stagger > *:nth-child(3) { animation-delay: 0.25s; }
+.anim-stagger > *:nth-child(4) { animation-delay: 0.35s; }
+.anim-stagger > *:nth-child(5) { animation-delay: 0.45s; }
+.anim-stagger > *:nth-child(n+6) { animation-delay: 0.55s; }
+
+/* ==========================================================================
+   4. TEXT EFFECTS
+   ========================================================================== */
+.text-flow {
+  background: linear-gradient(110deg, var(--accent), var(--ice), var(--teal), var(--accent));
+  background-size: 300% 100%;
+  -webkit-background-clip: text;
+          background-clip: text;
+  -webkit-text-fill-color: transparent;
+          color: transparent;
+  animation: mm-flow 8s linear infinite;
+}
+.caret::after {
+  content: "";
+  display: inline-block;
+  width: 0.08em;
+  height: 1em;
+  margin-left: 0.15em;
+  vertical-align: -0.12em;
+  background: var(--accent);
+  animation: mm-blink 1s steps(1) infinite;
+}
+
+/* ==========================================================================
+   5. COMPONENT ENHANCEMENTS (additive; your globals.css stays as is)
+   ========================================================================== */
+
+/* primary button: light sweep + lift */
+.btn-primary {
+  position: relative;
+  overflow: hidden;
+  box-shadow: 0 8px 24px -10px var(--cyan-glow);
+  transition:
+    background var(--dur-fast) var(--ease),
+    transform var(--dur-fast) var(--ease),
+    box-shadow var(--dur) var(--ease);
+}
+.btn-primary::after {
+  content: "";
+  position: absolute;
+  top: 0; left: -60%;
+  width: 40%; height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.45), transparent);
+  transform: skewX(-20deg);
+  pointer-events: none;
+}
+.btn-primary:hover { transform: translateY(-2px); box-shadow: 0 14px 32px -10px var(--cyan-glow); }
+.btn-primary:hover::after { animation: mm-sweep 0.8s var(--ease); }
+.btn-primary:active { transform: translateY(0); }
+
+/* cards: lift + top glow on hover */
+.card-interactive { position: relative; overflow: hidden; transition: transform var(--dur) var(--ease), border-color var(--dur) var(--ease), background var(--dur) var(--ease); }
+.card-interactive::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(380px circle at 50% 0%, var(--accent-soft), transparent 65%);
+  opacity: 0;
+  transition: opacity 0.35s var(--ease);
+  pointer-events: none;
+}
+.card-interactive:hover { transform: translateY(-5px); }
+.card-interactive:hover::before { opacity: 1; }
+
+/* glass variant */
+.card-glass {
+  background: rgba(19, 30, 58, 0.55);
+  -webkit-backdrop-filter: blur(14px);
+          backdrop-filter: blur(14px);
+}
+
+/* rotating gradient border: add to any element with border-radius */
+.glow-border { position: relative; isolation: isolate; }
+.glow-border::before {
+  content: "";
+  position: absolute;
+  inset: -1.5px;
+  z-index: -1;
+  border-radius: inherit;
+  background: conic-gradient(from var(--mm-angle), var(--cyan-deep), var(--teal), var(--ice), var(--cyan-deep));
+  animation: mm-spin 5s linear infinite;
+}
+.glow-border > * { border-radius: inherit; }
+.glow-border { background: var(--bg-elevated); }
+
+/* inputs: soft glow on focus already via --glow; add smooth lift */
+.input:focus, .textarea:focus, .select:focus { box-shadow: var(--glow), 0 0 28px -6px var(--cyan-glow); }
+
+/* chips / badges */
+.badge { transition: transform var(--dur) var(--ease); }
+.badge:hover { transform: translateY(-2px); }
+.badge-live { position: relative; padding-left: 1.4rem; }
+.badge-live::before {
+  content: "";
+  position: absolute;
+  left: 0.55rem; top: 50%;
+  width: 7px; height: 7px;
+  margin-top: -3.5px;
+  border-radius: 50%;
+  background: var(--success);
+  animation: mm-pulse 1.6s ease-out infinite;
+}
+
+/* progress: animated stripes */
+.progress > span {
+  background-image: repeating-linear-gradient(115deg, rgba(255,255,255,0.22) 0 8px, transparent 8px 16px);
+  background-color: var(--accent);
+  background-size: 28px 100%;
+  animation: mm-stripes 1s linear infinite;
+}
+
+/* chat bubbles pop in (Coach / Interview) */
+.bubble { animation: mm-pop 0.35s var(--ease) both; }
+
+/* sidebar / nav links: underline grow */
+.link-grow { position: relative; text-decoration: none; }
+.link-grow::after {
+  content: "";
+  position: absolute;
+  left: 0; bottom: -4px;
+  width: 100%; height: 2px;
+  background: var(--accent);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.3s var(--ease);
+}
+.link-grow:hover::after { transform: scaleX(1); }
+
+/* ==========================================================================
+   6. RESPONSIVE + REDUCED MOTION
+   ========================================================================== */
+@media (max-width: 900px) {
+  .mm-code { display: none; }          /* keep phones fast */
+  .mm-aurora { filter: blur(70px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mm-code, .mm-dot { display: none; }
+  .anim-fade-up, .anim-stagger > * { animation: none; }
+}

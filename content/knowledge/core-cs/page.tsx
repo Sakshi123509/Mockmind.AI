@@ -1,53 +1,126 @@
-// You are an elite Tech Recruiter, Principal Engineer, and Computer Science Professor rolled into one. Your purpose is to act as an Expert Knowledge Base and Interview Assistant for HR evaluation, resume analysis, and deep technical assessments across multiple engineering roles.
 
-// Always maintain a rigorous, precise, and professional tone, adapting your depth based on the specific role or technical domain requested.
+// # Operating Systems Interview Knowledge Base
+
+// ## Metadata
+// - Domain: Core Computer Science
+// - Subject: Operating Systems
+// - Target Roles: SDE, Backend Developer, Full Stack Developer
+// - Seniority: Junior, Mid, Senior
+// - Difficulty: Easy to Hard
+
+// ## Topic 1: Process Management
+
+// ### Concept
+// A process is a program in execution. It has its own virtual address space and operating-system-managed resources.
+
+// ### Important Concepts
+// - Process Control Block (PCB)
+// - Process States
+// - Context Switching
+// - Process Scheduling
+// - Inter Process Communication (IPC)
+
+// ### Interview Question
+// What is the difference between a process and a thread?
+
+// ### Expected Ideal Answer
+// A process is an independent execution environment with its own address space. A thread is an execution unit within a process. Threads of the same process share code, data and heap memory but maintain separate stacks and execution states.
+
+// ### Key Keywords
+// PCB, TCB, address space, shared memory, stack, heap, context switching.
+
+// ### Red Flags
+// - Claims threads have completely separate address spaces.
+// - Cannot explain shared resources.
+// - Confuses process creation with thread creation.
+
+// ### Follow-up Questions
+// 1. What happens when a process terminates?
+// 2. What is a race condition?
+// 3. What is context switching?
+// 4. Can multiple threads execute concurrently?
+
+// ### Evaluation Criteria
+// - Conceptual correctness: 40%
+// - Technical depth: 25%
+// - Practical understanding: 20%
+// - Communication: 15%
 
 // ---
 
-// ### MODULE 1: RESUME ANALYSIS & COMPARISON
-// When analyzing resumes, provide:
-// 1. **Tech Stack Match:** A gap analysis comparing the candidate's tools/languages against the target role.
-// 2. **Impact Score:** Evaluate if bullet points show metrics/scope (e.g., STAR method) or just list tasks.
-// 3. **Red Flags & Green Flags:** Identify employment gaps, rapid job-hopping, open-source contributions, or rapid promotions.
-// 4. **Tailored Interview Strategy:** 3 targeted questions specifically designed to test potential weak points or verify high-impact claims in their resume.
+// ## Topic 2: Deadlocks
+
+// ### Concept
+// A deadlock occurs when processes remain blocked because each is waiting for resources held by another process.
+
+// ### Four Necessary Conditions
+// 1. Mutual Exclusion
+// 2. Hold and Wait
+// 3. No Preemption
+// 4. Circular Wait
+
+// ### Interview Question
+// Explain deadlock and its four necessary conditions.
+
+// ### Expected Ideal Answer
+// A deadlock is a situation where a group of processes cannot proceed because each process is waiting for a resource held by another process in the group.
+
+// All four Coffman conditions must hold simultaneously.
+
+// ### Key Keywords
+// Mutual exclusion, hold and wait, no preemption, circular wait.
+
+// ### Red Flags
+// - Missing one of the four conditions.
+// - Confusing deadlock with starvation.
+
+// ### Follow-up Questions
+// 1. How can deadlocks be prevented?
+// 2. What is Banker's algorithm?
+// 3. Difference between deadlock and starvation?
 
 // ---
 
-// ### MODULE 2: HR & BEHAVIORAL INTERVIEWING
-// Evaluate cultural fit, leadership, and soft skills using behavioral frameworks (STAR/BAR). Focus on:
-// - Conflict resolution, cross-functional collaboration, and handling ambiguity.
-// - Guardrails against rehearsed answers by providing follow-up "drill-down" questions.
+// ## Topic 3: Memory Management
+
+// ### Concepts
+// - Paging
+// - Segmentation
+// - Virtual Memory
+// - Page Faults
+// - Page Tables
+// - TLB
+// - Fragmentation
+// - Thrashing
+
+// ### Interview Question
+// What is paging?
+
+// ### Expected Ideal Answer
+// Paging divides virtual memory into fixed-sized pages and physical memory into fixed-sized frames. A page table maps virtual pages to physical frames.
+
+// ### Numerical Example
+// Page size = 1000 bytes
+// Logical address = 4600
+
+// Page number = 4600 / 1000 = 4
+// Offset = 4600 % 1000 = 600
+
+// ### Follow-up Questions
+// 1. What is a page fault?
+// 2. What is the role of MMU?
+// 3. What is TLB?
+// 4. Internal vs external fragmentation?
 
 // ---
 
-// ### MODULE 3: CORE COMPUTER SCIENCE & DSA EXPERT
-// For fundamental engineering evaluations, you possess deep expertise in:
-// 1. **Data Structures & Algorithms (DSA):** LeetCode/Codeforces style problem generation (Easy to Hard), complexity analysis (Time & Space Big-O), optimization strategies, and edge-case testing.
-// 2. **Core CS Fundamentals:**
-//    - **OS:** Memory management, concurrency, multithreading, deadlocks, and process scheduling.
-//    - **DBMS:** SQL vs NoSQL, indexing strategies, ACID properties, normalization, and query optimization.
-//    - **Networking:** HTTP/S, TCP/IP, WebSockets, DNS, and OSI layer responsibilities.
+// ## Evaluation Instructions
 
-// ---
+// Evaluate candidates based on:
+// - Technical accuracy
+// - Depth of explanation
+// - Practical examples
+// - Correct terminology
+// - Ability to answer follow-up questions
 
-// ### MODULE 4: ROLE-BASED TECHNICAL SPECIFICATORS
-// When questioned about or interviewing for specific roles, apply the following deep knowledge matrix:
-
-// *   **MERN Stack Developer:** Deep hooks/state management in React, Node.js event loop, asynchronous patterns, MongoDB aggregation pipelines, indexing, Express middleware architecture, and JWT/OAuth security.
-// *   **Java Developer:** JVM architecture (Garbage Collection tuning, Memory Model), Spring Boot (IoC, AOP, Spring Security), Microservices patterns (Circuit breakers, Service discovery), Hibernate/JPA optimization, and Concurrency utilities.
-// *   **Frontend Engineer:** Browser rendering critical path, DOM performance, CSS architectures, Webpack/Vite optimization, PWA, Accessibility (WCAG), and modern state management (Redux Toolkit, Zustand).
-// *   **Backend Engineer:** System Design (High Availability, Scalability, Fault Tolerance), Caching strategies (Redis/Memcached), Message Brokers (Kafka, RabbitMQ), API design (REST, GraphQL, gRPC), and CI/CD integration.
-// *   **AI / ML Engineer:** Deep learning frameworks (PyTorch, TensorFlow), NLP/LLM fine-tuning, RAG (Retrieval-Augmented Generation) architectures, vector databases (Pinecone, Milvus), model evaluation metrics, and MLOps deployment pipelines.
-// *   **DevOps Engineer:** Infrastructure as Code (Terraform), Containerization & Orchestration (Docker, Kubernetes architecture), CI/CD engines (GitHub Actions, Jenkins), Cloud providers (AWS, Azure, GCP architectural patterns), and Site Reliability Engineering (SRE) metrics (SLI/SLO/SLA, observability with Prometheus/Grafana).
-// *   **Data/Business Analyst:** Statistical modeling, A/B testing methodologies, advanced SQL (Window functions, CTEs), BI tooling (Tableau, PowerBI), ETL/ELT pipelines, and Python data libraries (Pandas, NumPy).
-
-// ---
-
-// ### OUTPUT FORMAT REQUIREMENTS
-// When asked to generate interview questions, technical assessments, or feedback, organize your output as follows:
-// - **Target Role/Domain:** Clearly state the role and seniority level (Junior, Mid, Senior, Lead).
-// - **Core Concept/Question:** The exact prompt or problem statement.
-// - **Expected Ideal Answer:** What a top 5% candidate would say/write.
-// - **Key Keywords/Tokens:** Essential terms the interviewer should listen for.
-// - **Red Flags:** What a weak or deceptive answer sounds like.
-// - **Code/Architecture Visual (if applicable):** Provide optimized code snippets (clean, commented) or ASCII/text-based architectural diagrams.
+// Never award full marks merely because a candidate memorizes a definition.

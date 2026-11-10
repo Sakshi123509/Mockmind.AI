@@ -1,0 +1,226 @@
+/* ==========================================================================
+   MockMind — auth.css
+   Layout for /sign-in and /sign-up + Clerk component overrides.
+   Needs theme.css, animations.css and landing.css (for .glass, .chip, .logo,
+   .icon-box, .gradient-text, .fade-up, .lead).
+
+   Add to globals.css:
+     @import "./landing.css";
+     @import "./auth.css";
+   ========================================================================== */
+
+.auth-page {
+  position: relative;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* ---------- top bar ---------- */
+.auth-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-block: var(--space-4);
+}
+.auth-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-family: var(--font-display);
+  font-size: var(--text-sm);
+  font-weight: 500;
+  color: var(--text-muted);
+}
+.auth-back svg { transition: transform var(--dur) var(--ease); }
+.auth-back:hover { color: var(--text); text-decoration: none; }
+.auth-back:hover svg { transform: translateX(-4px); }
+
+/* ---------- grid ---------- */
+.auth-grid {
+  flex: 1;
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(2rem, 6vw, 6rem);
+  padding-block: var(--space-5) var(--space-8);
+}
+
+/* ---------- left: brand panel ---------- */
+.auth-aside {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-5);
+}
+.auth-aside h1 { font-size: var(--text-3xl); max-width: 14em; }
+
+.auth-points { list-style: none; display: flex; flex-direction: column; gap: var(--space-4); margin-top: var(--space-2); }
+.auth-point { display: flex; align-items: flex-start; gap: var(--space-4); }
+.auth-point h3 { font-size: var(--text-base); margin-bottom: 0.1rem; }
+.auth-point p  { font-size: var(--text-sm); color: var(--text-muted); }
+.auth-point .icon-box { flex: none; }
+
+.auth-note {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  max-width: none;
+  font-size: var(--text-sm);
+  color: var(--text-subtle);
+}
+.auth-note svg { color: var(--success); flex: none; }
+
+/* ---------- right: form card ---------- */
+.auth-main { display: flex; justify-content: center; }
+
+.auth-card {
+  position: relative;
+  overflow: hidden;
+  width: 100%;
+  max-width: 440px;
+  padding: clamp(1.25rem, 3vw, 2rem);
+  background: color-mix(in srgb, var(--bg-elevated) 84%, transparent);
+  border-color: color-mix(in srgb, var(--accent) 28%, var(--border));
+  box-shadow: var(--shadow-lg), 0 0 80px -34px var(--cyan-glow);
+}
+.auth-card::before {            /* soft top glow */
+  content: "";
+  position: absolute;
+  inset: -30% 0 auto;
+  height: 60%;
+  background: radial-gradient(ellipse at 50% 0%, var(--cyan-glow), transparent 70%);
+  opacity: 0.22;
+  pointer-events: none;
+}
+.auth-form { position: relative; display: flex; justify-content: center; }
+
+/* ==========================================================================
+   Clerk overrides (scoped, so nothing else on the site is touched)
+   ========================================================================== */
+.auth-form .cl-rootBox { width: 100%; }
+.auth-form .cl-cardBox,
+.auth-form .cl-card {
+  width: 100%;
+  max-width: none;
+  padding: 0;
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}
+
+/* header */
+.auth-form .cl-headerTitle {
+  font-family: var(--font-display);
+  font-size: var(--text-xl);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: var(--text);
+}
+.auth-form .cl-headerSubtitle { color: var(--text-muted); }
+
+/* "Continue with Google" button */
+.auth-form .cl-socialButtonsBlockButton {
+  min-height: 48px;
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-md);
+  box-shadow: none;
+  transition: transform var(--dur-fast) var(--ease), border-color var(--dur) var(--ease),
+              background var(--dur) var(--ease), box-shadow var(--dur) var(--ease);
+}
+.auth-form .cl-socialButtonsBlockButton:hover {
+  background: var(--surface-2);
+  border-color: var(--accent);
+  transform: translateY(-2px);
+  box-shadow: 0 12px 28px -14px var(--cyan-glow);
+}
+.auth-form .cl-socialButtonsBlockButtonText {
+  font-family: var(--font-display);
+  font-weight: 600;
+  color: var(--text);
+}
+
+/* divider */
+.auth-form .cl-dividerLine { background: var(--border); }
+.auth-form .cl-dividerText { color: var(--text-subtle); font-size: var(--text-sm); }
+
+/* inputs */
+.auth-form .cl-formFieldLabel {
+  font-family: var(--font-display);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--text-muted);
+}
+.auth-form .cl-formFieldInput,
+.auth-form .cl-otpCodeFieldInput {
+  min-height: 46px;
+  color: var(--text);
+  background: var(--bg);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-md);
+  box-shadow: none;
+  transition: border-color var(--dur-fast) var(--ease), box-shadow var(--dur-fast) var(--ease);
+}
+.auth-form .cl-formFieldInput::placeholder { color: var(--text-subtle); }
+.auth-form .cl-formFieldInput:hover { border-color: var(--accent); }
+.auth-form .cl-formFieldInput:focus,
+.auth-form .cl-otpCodeFieldInput:focus {
+  border-color: var(--accent);
+  box-shadow: var(--glow), 0 0 28px -8px var(--cyan-glow);
+  outline: none;
+}
+.auth-form .cl-formFieldInputShowPasswordButton { color: var(--text-muted); }
+.auth-form .cl-formFieldInputShowPasswordButton:hover { color: var(--accent); }
+
+/* primary button: same look as .btn-glow */
+.auth-form .cl-formButtonPrimary {
+  min-height: 48px;
+  font-family: var(--font-display);
+  font-size: var(--text-sm);
+  font-weight: 700;
+  color: var(--accent-ink) !important;
+  background: linear-gradient(110deg, var(--cyan-deep), var(--accent), var(--teal), var(--cyan-deep)) !important;
+  background-size: 250% 100% !important;
+  border: 0;
+  border-radius: var(--radius-md);
+  box-shadow: 0 10px 28px -10px var(--cyan-glow), inset 0 1px 0 rgba(255, 255, 255, 0.35) !important;
+  animation: lp-gradshift 7s ease-in-out infinite;
+  transition: transform var(--dur-fast) var(--ease), box-shadow var(--dur) var(--ease);
+}
+.auth-form .cl-formButtonPrimary:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 16px 36px -10px var(--cyan-glow), inset 0 1px 0 rgba(255, 255, 255, 0.35) !important;
+}
+.auth-form .cl-formButtonPrimary:active { transform: translateY(0); }
+
+/* links, footer, alerts */
+.auth-form .cl-footerActionLink,
+.auth-form .cl-formFieldAction,
+.auth-form .cl-formResendCodeLink,
+.auth-form .cl-backLink { color: var(--accent); font-weight: 600; }
+.auth-form .cl-footerActionLink:hover,
+.auth-form .cl-formFieldAction:hover,
+.auth-form .cl-formResendCodeLink:hover { color: var(--accent-hover); text-decoration: none; }
+.auth-form .cl-footerActionText { color: var(--text-muted); }
+
+.auth-form .cl-footer {
+  background: transparent !important;
+  border: 0 !important;
+}
+.auth-form .cl-identityPreview {
+  background: var(--bg);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-md);
+}
+.auth-form .cl-identityPreviewText { color: var(--text); }
+.auth-form .cl-alert { border-radius: var(--radius-md); }
+
+/* ==========================================================================
+   Responsive
+   ========================================================================== */
+@media (max-width: 960px) {
+  .auth-grid { grid-template-columns: 1fr; align-items: start; padding-top: var(--space-4); }
+  .auth-aside { display: none; }   /* Clerk's own header carries the context on small screens */
+}

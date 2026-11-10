@@ -1,4 +1,9 @@
-  // page.tsx
-  export default function Page() {
-    return <div className="container-x" style={{ padding: 40 }}>Coming soon</div>;
-  }
+import { redirect } from "next/navigation";
+
+export default async function AppLayout({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
+  return <>{children}</>;
+}
