@@ -111,7 +111,7 @@ function DetailsCard({ user, data, reload }: { user: ClerkUser; data: ProfileDat
   }
 
   return (
-    <Card icon={<User size={20} />} title="Personal details" badge={<Badge kind="opt">Optional</Badge>}>
+    <Card icon={<User size={16} />} title="Personal details" badge={<Badge kind="opt">Optional</Badge>}>
       <div className="pf-two">
         <div className="pf-field">
           <label htmlFor="pf-first">First name</label>

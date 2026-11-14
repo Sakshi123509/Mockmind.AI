@@ -1,0 +1,53 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+
+model User {
+  id         String   @id @default(cuid())
+  clerkId    String   @unique
+  email      String?  @unique
+  phone      String?
+  firstName  String?
+  lastName   String?
+  imageUrl   String?
+  college    String?
+  targetRole String?
+  gradYear   Int?
+  onboarded  Boolean  @default(false)
+  resumes    Resume[]
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+  githubUrl   String?
+  linkedinUrl String?
+}
+
+model Resume {
+  id                 String   @id @default(cuid())
+  userId             String
+  user               User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  fileName           String
+  text               String?  @db.Text
+  atsScore           Int?
+  interviewQuestions Json?
+  isActive           Boolean  @default(true)
+  createdAt          DateTime @default(now())
+
+  analyses ResumeAnalysis[]
+  @@index([userId])
+}
+
+model ResumeAnalysis {
+  id        String   @id @default(cuid())
+  resumeId  String
+  resume    Resume   @relation(fields: [resumeId], references: [id], onDelete: Cascade)
+  atsScore  Int
+  createdAt DateTime @default(now())
+
+  @@index([resumeId])
+}

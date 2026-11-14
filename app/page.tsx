@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { UserButton, Show } from "@clerk/nextjs";
+import NavUserButton from "@/components/NavUserButton/page";
 
 import {
   ArrowRight,
@@ -14,6 +15,7 @@ import {
   User,
   Volume2,
 } from "lucide-react";
+import UserMenu from "@/components/layout/userMenu";
 // ───────── edit these ─────────
 const GITHUB_URL = "https://github.com/Sakshi123509/Mockmind";
 
@@ -310,20 +312,11 @@ export default function HomePage() {
                 Get Started Free
               </Link>
             </Show>
-
             <Show when="signed-in">
-            <Link href="/dashboard" className="btn-glow">
+              <Link href="/dashboard" className="btn-glow">
                 Dashboard
               </Link>
-              <UserButton>
-                <UserButton.MenuItems>
-                  <UserButton.Link
-                    label="My profile"
-                    labelIcon={<User size={20} />}
-                    href="/profile"
-                  />
-                </UserButton.MenuItems>
-              </UserButton>
+              <UserMenu />
             </Show>
 
             <details className="mobile-menu">

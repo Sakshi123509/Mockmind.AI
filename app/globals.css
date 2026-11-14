@@ -603,3 +603,87 @@ tbody tr:hover { background: var(--surface); }
   body { background: #fff; color: #000; }
   .app-sidebar, .btn { display: none !important; }
 }
+
+
+
+/* ---------- User menu ---------- */
+.um { position: relative; }
+
+.um-trigger {
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 2px solid transparent;
+  border-radius: 999px;
+  background: none;
+  cursor: pointer;
+  transition: border-color var(--dur-fast) var(--ease);
+}
+.um-trigger:hover,
+.um-trigger[aria-expanded="true"] { border-color: var(--accent); }
+
+.um-avatar {
+  width: 36px;
+  height: 36px;
+  border-radius: 999px;
+  object-fit: cover;
+}
+.um-initial {
+  display: grid;
+  place-items: center;
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-family: var(--font-display);
+  font-weight: 700;
+}
+.um-loading { background: var(--surface-2); animation: shimmer 1.4s linear infinite; }
+
+.um-menu {
+  position: absolute;
+  right: 0;
+  top: calc(100% + var(--space-2));
+  z-index: var(--z-header);
+  width: min(280px, 90vw);
+  padding: var(--space-2);
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-lg);
+}
+
+.um-head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3);
+  margin-bottom: var(--space-2);
+  border-bottom: 1px solid var(--border);
+}
+.um-who { display: flex; flex-direction: column; min-width: 0; }
+.um-who strong { font-family: var(--font-display); }
+
+.um-item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  width: 100%;
+  min-height: 44px;
+  padding: 0.6rem 0.75rem;
+  background: none;
+  border: 0;
+  border-radius: var(--radius-md);
+  color: var(--text-muted);
+  font-size: var(--text-sm);
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease);
+}
+.um-item:hover {
+  background: var(--surface-2);
+  color: var(--text);
+  text-decoration: none;
+}
+.um-item svg { color: var(--accent); }
+.um-danger:hover { background: var(--danger-soft); color: var(--danger); }
+.um-danger:hover svg { color: var(--danger); }
