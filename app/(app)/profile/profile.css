@@ -201,7 +201,7 @@
 .pf-ring b {
   position: relative;
   font-family: var(--font-display);
-  font-size: var(--text-xl);
+  font-size: var(--text-lg);
   letter-spacing: -0.02em;
 }
 @keyframes pf-fill {

@@ -12,6 +12,7 @@
   "dependencies": {
     "@clerk/nextjs": "^7.9.25",
     "@neondatabase/serverless": "^1.2.0",
+    "@pinecone-database/pinecone": "^9.2.0",
     "@prisma/adapter-neon": "^7.10.1",
     "@prisma/adapter-pg": "^7.10.1",
     "@prisma/client": "^7.10.1",
@@ -21,7 +22,8 @@
     "pg": "^8.23.1",
     "react": "^19.1.4",
     "react-dom": "^19.1.4",
-    "svix": "^2.10.0"
+    "svix": "^2.10.0",
+    "unpdf": "^1.9.1"
   },
   "devDependencies": {
     "@eslint/eslintrc": "^3",

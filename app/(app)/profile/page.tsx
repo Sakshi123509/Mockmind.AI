@@ -372,7 +372,7 @@ function ResumeCard({ data, reload }: { data: ProfileData; reload: () => Promise
   async function upload(file?: File) {
     if (!file) return;
     if (file.type !== "application/pdf") return setMsg({ ok: false, text: "Please choose a PDF file." });
-    if (file.size > 5 * 1024 * 1024) return setMsg({ ok: false, text: "Max size is 5 MB." });
+    if (file.size > 4 * 1024 * 1024) return setMsg({ ok: false, text: "Max size is 4 MB." });
 
     setBusy(true);
     setMsg(null);
@@ -429,7 +429,7 @@ function ResumeCard({ data, reload }: { data: ProfileData; reload: () => Promise
       >
         <input type="file" accept="application/pdf" disabled={busy} onChange={(e) => upload(e.target.files?.[0])} />
         {busy ? <Loader2 size={24} className="pf-spin" /> : <UploadCloud size={24} />}
-        <span>{resume ? "Drop a new PDF here to replace it" : "Drop your resume here, or click to choose a PDF (max 5 MB)"}</span>
+        <span>{resume ? "Drop a new PDF here to replace it" : "Drop your resume here, or click to choose a PDF (max 4 MB)"}</span>
       </label>
       <Feedback msg={msg} />
     </Card>
