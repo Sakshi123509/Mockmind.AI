@@ -49,6 +49,7 @@ model ResumeAnalysis {
   resume    Resume   @relation(fields: [resumeId], references: [id], onDelete: Cascade)
   atsScore  Int
   createdAt DateTime @default(now())
+  feedback  Json?
 
   @@index([resumeId])
 }

@@ -1,10 +1,25 @@
 "use client";
 
-import { useCallback, useEffect, useState, type DragEvent, type ReactNode } from "react";
+import {
+  useCallback,
+  useEffect,
+  useState,
+  type DragEvent,
+  type ReactNode,
+} from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { useUser } from "@clerk/nextjs";
-import { ArrowRight, FileText, Link2, Loader2, Mail, Phone, UploadCloud, User } from "lucide-react";
+import {
+  ArrowRight,
+  FileText,
+  Link2,
+  Loader2,
+  Mail,
+  Phone,
+  UploadCloud,
+  User,
+} from "lucide-react";
 
 // @ts-expect-error CSS is handled by the Next.js bundler.
 import "./profile.css";
@@ -15,7 +30,12 @@ type ProfileData = {
   githubUrl: string | null;
   linkedinUrl: string | null;
   requirePhone: boolean;
-  resume: { id: string; fileName: string; createdAt: string; analyses: { atsScore: number }[] } | null;
+  resume: {
+    id: string;
+    fileName: string;
+    createdAt: string;
+    analyses: { atsScore: number }[];
+  } | null;
 };
 
 type ClerkUser = NonNullable<ReturnType<typeof useUser>["user"]>;
@@ -54,7 +74,13 @@ type Msg = { ok: boolean; text: string } | null;
 const Feedback = ({ msg }: { msg: Msg }) =>
   msg ? <p className={`pf-msg ${msg.ok ? "ok" : "err"}`}>{msg.text}</p> : null;
 
-function Badge({ kind, children }: { kind: "ok" | "todo" | "opt"; children: ReactNode }) {
+function Badge({
+  kind,
+  children,
+}: {
+  kind: "ok" | "todo" | "opt";
+  children: ReactNode;
+}) {
   return <span className={`pf-badge ${kind}`}>{children}</span>;
 }
 
@@ -74,7 +100,9 @@ function Card({
   children: ReactNode;
 }) {
   return (
-    <section className={`glass pf-card${done ? " is-done" : ""}${wide ? " pf-wide" : ""}`}>
+    <section
+      className={`glass pf-card${done ? " is-done" : ""}${wide ? " pf-wide" : ""}`}
+    >
       <div className="pf-card-head">
         <span className="pf-icon">{icon}</span>
         <h2 className="display">{title}</h2>
@@ -88,7 +116,15 @@ function Card({
 const Spinner = () => <Loader2 size={16} className="pf-spin" />;
 
 /* ───────── 1. personal details ───────── */
-function DetailsCard({ user, data, reload }: { user: ClerkUser; data: ProfileData; reload: () => Promise<void> }) {
+function DetailsCard({
+  user,
+  data,
+  reload,
+}: {
+  user: ClerkUser;
+  data: ProfileData;
+  reload: () => Promise<void>;
+}) {
   const [first, setFirst] = useState(user.firstName ?? "");
   const [last, setLast] = useState(user.lastName ?? "");
   const [role, setRole] = useState(data.targetRole ?? "");
@@ -111,20 +147,39 @@ function DetailsCard({ user, data, reload }: { user: ClerkUser; data: ProfileDat
   }
 
   return (
-    <Card icon={<User size={16} />} title="Personal details" badge={<Badge kind="opt">Optional</Badge>}>
+    <Card
+      icon={<User size={16} />}
+      title="Personal details"
+      badge={<Badge kind="opt">Optional</Badge>}
+    >
       <div className="pf-two">
         <div className="pf-field">
           <label htmlFor="pf-first">First name</label>
-          <input id="pf-first" className="pf-input" value={first} onChange={(e) => setFirst(e.target.value)} />
+          <input
+            id="pf-first"
+            className="pf-input"
+            value={first}
+            onChange={(e) => setFirst(e.target.value)}
+          />
         </div>
         <div className="pf-field">
           <label htmlFor="pf-last">Last name</label>
-          <input id="pf-last" className="pf-input" value={last} onChange={(e) => setLast(e.target.value)} />
+          <input
+            id="pf-last"
+            className="pf-input"
+            value={last}
+            onChange={(e) => setLast(e.target.value)}
+          />
         </div>
       </div>
       <div className="pf-field">
         <label htmlFor="pf-role">Target role</label>
-        <select id="pf-role" className="pf-input" value={role} onChange={(e) => setRole(e.target.value)}>
+        <select
+          id="pf-role"
+          className="pf-input"
+          value={role}
+          onChange={(e) => setRole(e.target.value)}
+        >
           <option value="">Select a role</option>
           {ROLES.map((r) => (
             <option key={r} value={r}>
@@ -134,7 +189,11 @@ function DetailsCard({ user, data, reload }: { user: ClerkUser; data: ProfileDat
         </select>
       </div>
       <div className="pf-row">
-        <button className="pf-btn pf-btn-primary" onClick={save} disabled={busy}>
+        <button
+          className="pf-btn pf-btn-primary"
+          onClick={save}
+          disabled={busy}
+        >
           {busy && <Spinner />} Save details
         </button>
       </div>
@@ -187,13 +246,25 @@ function EmailCard({ user }: { user: ClerkUser }) {
       icon={<Mail size={20} />}
       title="Email"
       done={verified}
-      badge={verified ? <Badge kind="ok">Verified</Badge> : <Badge kind="todo">Required</Badge>}
+      badge={
+        verified ? (
+          <Badge kind="ok">Verified</Badge>
+        ) : (
+          <Badge kind="todo">Required</Badge>
+        )
+      }
     >
-      <p className="pf-value">{email?.emailAddress ?? "No email on this account"}</p>
+      <p className="pf-value">
+        {email?.emailAddress ?? "No email on this account"}
+      </p>
 
       {!verified && !sent && (
         <div className="pf-row">
-          <button className="pf-btn pf-btn-primary" onClick={send} disabled={busy || !email}>
+          <button
+            className="pf-btn pf-btn-primary"
+            onClick={send}
+            disabled={busy || !email}
+          >
             {busy && <Spinner />} Send verification code
           </button>
         </div>
@@ -207,7 +278,11 @@ function EmailCard({ user }: { user: ClerkUser }) {
             value={code}
             onChange={(e) => setCode(e.target.value.trim())}
           />
-          <button className="pf-btn pf-btn-primary" onClick={verify} disabled={busy || code.length < 6}>
+          <button
+            className="pf-btn pf-btn-primary"
+            onClick={verify}
+            disabled={busy || code.length < 6}
+          >
             {busy && <Spinner />} Verify
           </button>
         </div>
@@ -219,7 +294,9 @@ function EmailCard({ user }: { user: ClerkUser }) {
 
 /* ───────── 3. phone ───────── */
 function PhoneCard({ user, required }: { user: ClerkUser; required: boolean }) {
-  const verifiedPhone = user.phoneNumbers.find((p) => p.verification?.status === "verified");
+  const verifiedPhone = user.phoneNumbers.find(
+    (p) => p.verification?.status === "verified",
+  );
 
   const [number, setNumber] = useState("+91");
   const [pending, setPending] = useState<PhoneRes | null>(null);
@@ -230,7 +307,10 @@ function PhoneCard({ user, required }: { user: ClerkUser; required: boolean }) {
   async function sendCode() {
     const normalized = number.replace(/[\s-]/g, "");
     if (!/^\+\d{8,15}$/.test(normalized)) {
-      setMsg({ ok: false, text: "Use international format, like +919876543210" });
+      setMsg({
+        ok: false,
+        text: "Use international format, like +919876543210",
+      });
       return;
     }
     setBusy(true);
@@ -272,7 +352,13 @@ function PhoneCard({ user, required }: { user: ClerkUser; required: boolean }) {
       title="Phone number"
       done={!!verifiedPhone}
       badge={
-        verifiedPhone ? <Badge kind="ok">Verified</Badge> : required ? <Badge kind="todo">Required</Badge> : <Badge kind="opt">Optional</Badge>
+        verifiedPhone ? (
+          <Badge kind="ok">Verified</Badge>
+        ) : required ? (
+          <Badge kind="todo">Required</Badge>
+        ) : (
+          <Badge kind="opt">Optional</Badge>
+        )
       }
     >
       {verifiedPhone ? (
@@ -286,7 +372,11 @@ function PhoneCard({ user, required }: { user: ClerkUser; required: boolean }) {
             value={number}
             onChange={(e) => setNumber(e.target.value)}
           />
-          <button className="pf-btn pf-btn-primary" onClick={sendCode} disabled={busy || number.length < 8}>
+          <button
+            className="pf-btn pf-btn-primary"
+            onClick={sendCode}
+            disabled={busy || number.length < 8}
+          >
             {busy && <Spinner />} Send code
           </button>
         </div>
@@ -299,7 +389,11 @@ function PhoneCard({ user, required }: { user: ClerkUser; required: boolean }) {
             value={code}
             onChange={(e) => setCode(e.target.value.trim())}
           />
-          <button className="pf-btn pf-btn-primary" onClick={verify} disabled={busy || code.length < 6}>
+          <button
+            className="pf-btn pf-btn-primary"
+            onClick={verify}
+            disabled={busy || code.length < 6}
+          >
             {busy && <Spinner />} Verify
           </button>
         </div>
@@ -310,7 +404,13 @@ function PhoneCard({ user, required }: { user: ClerkUser; required: boolean }) {
 }
 
 /* ───────── 4. social links ───────── */
-function LinksCard({ data, reload }: { data: ProfileData; reload: () => Promise<void> }) {
+function LinksCard({
+  data,
+  reload,
+}: {
+  data: ProfileData;
+  reload: () => Promise<void>;
+}) {
   const [github, setGithub] = useState(data.githubUrl ?? "");
   const [linkedin, setLinkedin] = useState(data.linkedinUrl ?? "");
   const [busy, setBusy] = useState(false);
@@ -331,7 +431,11 @@ function LinksCard({ data, reload }: { data: ProfileData; reload: () => Promise<
   }
 
   return (
-    <Card icon={<Link2 size={20} />} title="GitHub and LinkedIn" badge={<Badge kind="opt">Optional</Badge>}>
+    <Card
+      icon={<Link2 size={20} />}
+      title="GitHub and LinkedIn"
+      badge={<Badge kind="opt">Optional</Badge>}
+    >
       <div className="pf-field">
         <label htmlFor="pf-gh">GitHub profile</label>
         <input
@@ -353,7 +457,11 @@ function LinksCard({ data, reload }: { data: ProfileData; reload: () => Promise<
         />
       </div>
       <div className="pf-row">
-        <button className="pf-btn pf-btn-primary" onClick={save} disabled={busy}>
+        <button
+          className="pf-btn pf-btn-primary"
+          onClick={save}
+          disabled={busy}
+        >
           {busy && <Spinner />} Save links
         </button>
       </div>
@@ -363,7 +471,13 @@ function LinksCard({ data, reload }: { data: ProfileData; reload: () => Promise<
 }
 
 /* ───────── 5. resume ───────── */
-function ResumeCard({ data, reload }: { data: ProfileData; reload: () => Promise<void> }) {
+function ResumeCard({
+  data,
+  reload,
+}: {
+  data: ProfileData;
+  reload: () => Promise<void>;
+}) {
   const [busy, setBusy] = useState(false);
   const [drag, setDrag] = useState(false);
   const [msg, setMsg] = useState<Msg>(null);
@@ -371,19 +485,24 @@ function ResumeCard({ data, reload }: { data: ProfileData; reload: () => Promise
 
   async function upload(file?: File) {
     if (!file) return;
-    if (file.type !== "application/pdf") return setMsg({ ok: false, text: "Please choose a PDF file." });
-    if (file.size > 4 * 1024 * 1024) return setMsg({ ok: false, text: "Max size is 4 MB." });
+    if (file.type !== "application/pdf")
+      return setMsg({ ok: false, text: "Please choose a PDF file." });
+    if (file.size > 4 * 1024 * 1024)
+      return setMsg({ ok: false, text: "Max size is 4 MB." });
 
     setBusy(true);
     setMsg(null);
     try {
       const fd = new FormData();
       fd.append("file", file);
-      const res = await fetch("/api/resume/upload", { method: "POST", body: fd });
+      const res = await fetch("/api/resume/upload", {
+        method: "POST",
+        body: fd,
+      });
       const j = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(j.error ?? "Upload failed");
       await reload();
-      setMsg({ ok: true, text: "Resume uploaded and indexed." });
+      if (j.indexed) setMsg({ ok: true, text: "Resume uploaded and indexed." });
     } catch (e) {
       setMsg({ ok: false, text: errMsg(e) });
     } finally {
@@ -403,7 +522,13 @@ function ResumeCard({ data, reload }: { data: ProfileData; reload: () => Promise
       icon={<FileText size={20} />}
       title="Resume"
       done={!!resume}
-      badge={resume ? <Badge kind="ok">Uploaded</Badge> : <Badge kind="todo">Required</Badge>}
+      badge={
+        resume ? (
+          <Badge kind="ok">Uploaded</Badge>
+        ) : (
+          <Badge kind="todo">Required</Badge>
+        )
+      }
     >
       {resume && (
         <div className="pf-resume-row">
@@ -412,7 +537,9 @@ function ResumeCard({ data, reload }: { data: ProfileData; reload: () => Promise
             <p className="pf-value">{resume.fileName}</p>
             <p className="pf-help">
               Uploaded {new Date(resume.createdAt).toLocaleDateString()}
-              {resume.analyses[0] ? ` · ATS score ${resume.analyses[0].atsScore}` : ""}
+              {resume.analyses[0]
+                ? ` · ATS score ${resume.analyses[0].atsScore}`
+                : ""}
             </p>
           </div>
         </div>
@@ -427,9 +554,22 @@ function ResumeCard({ data, reload }: { data: ProfileData; reload: () => Promise
         onDragLeave={() => setDrag(false)}
         onDrop={onDrop}
       >
-        <input type="file" accept="application/pdf" disabled={busy} onChange={(e) => upload(e.target.files?.[0])} />
-        {busy ? <Loader2 size={24} className="pf-spin" /> : <UploadCloud size={24} />}
-        <span>{resume ? "Drop a new PDF here to replace it" : "Drop your resume here, or click to choose a PDF (max 4 MB)"}</span>
+        <input
+          type="file"
+          accept="application/pdf"
+          disabled={busy}
+          onChange={(e) => upload(e.target.files?.[0])}
+        />
+        {busy ? (
+          <Loader2 size={24} className="pf-spin" />
+        ) : (
+          <UploadCloud size={24} />
+        )}
+        <span>
+          {resume
+            ? "Drop a new PDF here to replace it"
+            : "Drop your resume here, or click to choose a PDF (max 4 MB)"}
+        </span>
       </label>
       <Feedback msg={msg} />
     </Card>
@@ -478,7 +618,10 @@ export default function ProfilePage() {
   }
 
   const emailOk = user.primaryEmailAddress?.verification?.status === "verified";
-  const phoneOk = user.phoneNumbers.some((p) => p.verification?.status === "verified");
+  const phoneOk = user.phoneNumbers.some(
+    (p) => p.verification?.status === "verified",
+  );
+  
   const resumeOk = !!data.resume;
 
   const required = [emailOk, resumeOk, ...(data.requirePhone ? [phoneOk] : [])];
@@ -495,7 +638,9 @@ export default function ProfilePage() {
         <img className="pf-avatar" src={user.imageUrl} alt="" />
         <div className="pf-id">
           <h1 className="display">
-            {complete ? "Your profile is ready" : `Hi ${user.firstName ?? "there"}, let's finish your profile`}
+            {complete
+              ? "Your profile is ready"
+              : `Hi ${user.firstName ?? "there"}, let's finish your profile`}
           </h1>
           <p>
             {user.primaryEmailAddress?.emailAddress}
@@ -503,7 +648,12 @@ export default function ProfilePage() {
           </p>
         </div>
         <div className="pf-meter">
-          <div className="pf-ring" style={{ ["--p" as string]: pct }} role="img" aria-label={`${pct}% complete`}>
+          <div
+            className="pf-ring"
+            style={{ ["--p" as string]: pct }}
+            role="img"
+            aria-label={`${pct}% complete`}
+          >
             <b>{pct}%</b>
           </div>
           {complete ? (
@@ -512,7 +662,8 @@ export default function ProfilePage() {
             </Link>
           ) : (
             <p className="pf-help">
-              {doneCount} of {required.length} required steps done. The dashboard unlocks when all are complete.
+              {doneCount} of {required.length} required steps done. The
+              dashboard unlocks when all are complete.
             </p>
           )}
         </div>

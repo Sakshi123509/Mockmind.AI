@@ -38,7 +38,9 @@
   color: var(--text-muted);
   border: 1px solid var(--border);
   border-radius: var(--radius-pill);
-  transition: color var(--dur-fast) var(--ease), border-color var(--dur-fast) var(--ease);
+  transition:
+    color var(--dur-fast) var(--ease),
+    border-color var(--dur-fast) var(--ease);
 }
 .pf-back:hover {
   color: var(--text);
@@ -65,7 +67,11 @@
   width: 60%;
   aspect-ratio: 1;
   z-index: -1;
-  background: radial-gradient(circle, rgba(34, 211, 238, 0.22), transparent 65%);
+  background: radial-gradient(
+    circle,
+    rgba(34, 211, 238, 0.22),
+    transparent 65%
+  );
   pointer-events: none;
 }
 .pf-hero::after {
@@ -75,7 +81,11 @@
   width: 45%;
   aspect-ratio: 1;
   z-index: -1;
-  background: radial-gradient(circle, rgba(52, 211, 153, 0.12), transparent 65%);
+  background: radial-gradient(
+    circle,
+    rgba(52, 211, 153, 0.12),
+    transparent 65%
+  );
   pointer-events: none;
 }
 
@@ -163,7 +173,8 @@
   background: conic-gradient(
     var(--accent),
     var(--success) calc(var(--p) * 1%),
-    color-mix(in srgb, var(--border-strong) 60%, transparent) calc(var(--p) * 1%)
+    color-mix(in srgb, var(--border-strong) 60%, transparent)
+      calc(var(--p) * 1%)
   );
   /* box-shadow: 0 0 36px -6px var(--pf-glow); */
   animation: pf-fill 1.1s var(--ease) both;
@@ -180,8 +191,16 @@
     var(--accent-hover, #7dd3fc) 100%
   );
   /* cut out the middle so only a thin 3px ring remains */
-  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 2.5px));
-  mask: radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 2.5px));
+  -webkit-mask: radial-gradient(
+    farthest-side,
+    transparent calc(100% - 3px),
+    #000 calc(100% - 2.5px)
+  );
+  mask: radial-gradient(
+    farthest-side,
+    transparent calc(100% - 3px),
+    #000 calc(100% - 2.5px)
+  );
   animation: pf-orbit 2.8s linear infinite;
   pointer-events: none;
 }
@@ -227,8 +246,14 @@
   gap: var(--space-4);
   padding: var(--space-5);
   overflow: hidden;
-  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.035), transparent 45%);
-  transition: border-color var(--dur) var(--ease), box-shadow var(--dur) var(--ease);
+  background-image: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.035),
+    transparent 45%
+  );
+  transition:
+    border-color var(--dur) var(--ease),
+    box-shadow var(--dur) var(--ease);
 }
 /* top edge line: cyan = pending, green = done */
 .pf-card::before {
@@ -371,7 +396,9 @@
   background: color-mix(in srgb, var(--bg) 70%, transparent);
   border: 1px solid var(--border-strong);
   border-radius: var(--radius-md);
-  transition: border-color var(--dur-fast) var(--ease), box-shadow var(--dur-fast) var(--ease);
+  transition:
+    border-color var(--dur-fast) var(--ease),
+    box-shadow var(--dur-fast) var(--ease);
 }
 .pf-input::placeholder {
   color: var(--text-subtle);
@@ -411,7 +438,9 @@ select.pf-input option {
   cursor: pointer;
   border: 1px solid transparent;
   border-radius: var(--radius-md);
-  transition: transform var(--dur-fast) var(--ease), box-shadow var(--dur-fast) var(--ease);
+  transition:
+    transform var(--dur-fast) var(--ease),
+    box-shadow var(--dur-fast) var(--ease);
 }
 .pf-btn:hover {
   text-decoration: none;
@@ -485,7 +514,10 @@ select.pf-input option {
   border: 2px dashed var(--border-strong);
   border-radius: var(--radius-lg);
   background: color-mix(in srgb, var(--bg) 35%, transparent);
-  transition: border-color var(--dur) var(--ease), background var(--dur) var(--ease), color var(--dur) var(--ease);
+  transition:
+    border-color var(--dur) var(--ease),
+    background var(--dur) var(--ease),
+    color var(--dur) var(--ease);
 }
 .pf-drop:hover,
 .pf-drop.drag {
@@ -513,7 +545,12 @@ select.pf-input option {
 .pf-skel {
   min-height: 150px;
   border-radius: var(--radius-lg);
-  background: linear-gradient(90deg, var(--surface), color-mix(in srgb, var(--surface) 35%, transparent), var(--surface));
+  background: linear-gradient(
+    90deg,
+    var(--surface),
+    color-mix(in srgb, var(--surface) 35%, transparent),
+    var(--surface)
+  );
   background-size: 200% 100%;
   animation: pf-shimmer 1.4s linear infinite;
 }
@@ -579,4 +616,49 @@ select.pf-input option {
   .pf-btn-primary:hover:not(:disabled) {
     transform: none;
   }
+}
+
+.pf-report {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--border);
+}
+.pf-report ul {
+  margin: var(--space-2) 0 0;
+  padding-left: 1.2em;
+  font-size: var(--text-sm);
+  color: var(--text-muted);
+}
+.pf-report h4 {
+  font-size: var(--text-base);
+}
+.pf-bars {
+  display: grid;
+  gap: var(--space-2);
+}
+.pf-bar {
+  display: grid;
+  grid-template-columns: 90px 1fr 32px;
+  align-items: center;
+  gap: var(--space-3);
+  font-size: var(--text-sm);
+  color: var(--text-muted);
+  text-transform: capitalize;
+}
+.pf-bar b {
+  color: var(--text);
+  text-align: right;
+}
+.pf-bar-track {
+  height: 6px;
+  border-radius: 999px;
+  background: var(--border);
+  overflow: hidden;
+}
+.pf-bar-track span {
+  display: block;
+  height: 100%;
+  background: var(--grad-accent);
 }

@@ -33,7 +33,7 @@ export async function GET() {
       fileName: true,
       createdAt: true,
       analyses: {
-        select: { atsScore: true },
+        select: { atsScore: true, feedback:true },
         orderBy: { createdAt: "desc" },
         take: 1,
       },
