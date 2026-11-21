@@ -1,3 +1,4 @@
+import AppNav from "@/components/layout/appNav";
 import { redirect } from "next/navigation";
 
 export default async function AppLayout({
@@ -5,5 +6,10 @@ export default async function AppLayout({
 }: {
   children: React.ReactNode;
 }) {
-  return <>{children}</>;
+  return (
+    <>
+      <AppNav />
+      {children}
+    </>
+  );
 }

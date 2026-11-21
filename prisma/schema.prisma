@@ -38,6 +38,7 @@ model Resume {
   indexedAt          DateTime?
   isActive           Boolean  @default(true)
   createdAt          DateTime @default(now())
+  rewritten          Json?
 
   analyses ResumeAnalysis[]
   @@index([userId])
