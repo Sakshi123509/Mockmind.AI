@@ -1183,3 +1183,95 @@
     animation: none;
   }
 }
+/* ===== Stop idle animations ===== */
+.gradient-text { animation: none; background-position: 0 50%; }
+.btn-glow { animation: none; }
+.window {
+  animation: mm-fade-up 0.8s var(--ease) both;
+  animation-delay: var(--d, 0s);
+}
+
+/* ===== Scroll progress bar ===== */
+.scroll-progress {
+  position: fixed;
+  inset: 0 0 auto;
+  height: 3px;
+  z-index: calc(var(--z-header) + 1);
+  background: var(--grad-accent);
+  transform-origin: left;
+  transform: scaleX(0);
+}
+@keyframes lp-progress { to { transform: scaleX(1); } }
+@supports (animation-timeline: scroll()) {
+  .scroll-progress { animation: lp-progress linear both; animation-timeline: scroll(root); }
+}
+
+/* ===== 3D scroll stack ===== */
+@property --spread { syntax: "<length>"; inherits: true; initial-value: 70px; }
+
+.stack3d-wrap {
+  height: 280vh;
+  margin-top: var(--space-8);
+  view-timeline: --stack block;
+}
+.stack3d-sticky {
+  position: sticky;
+  top: var(--header-h, 80px);
+  height: calc(100dvh - var(--header-h, 80px));
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: var(--space-6);
+}
+.stack3d-scene { perspective: 1400px; width: min(560px, 90vw); height: 340px; }
+.stack3d {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  transform: rotateX(58deg) rotateZ(-14deg);
+}
+.layer {
+  position: absolute;
+  inset: 95px 0 auto;
+  height: 150px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: 0 var(--space-5);
+  font-family: var(--font-display);
+  font-weight: 700;
+  color: var(--text);
+  background: color-mix(in srgb, var(--surface) 72%, transparent);
+  border: 1px solid color-mix(in srgb, var(--accent) 45%, var(--border));
+  border-radius: var(--radius-lg);
+  box-shadow: 0 30px 60px -30px var(--cyan-glow);
+  transform: translateZ(calc(var(--i) * var(--spread)));
+}
+.layer span { display: inline-flex; align-items: center; gap: 0.6rem; }
+.layer b { font-family: var(--font-mono); font-weight: 500; color: var(--accent); }
+
+@supports (animation-timeline: view()) {
+  @keyframes stack-open {
+    from { --spread: 4px;  transform: rotateX(62deg) rotateZ(-40deg); }
+    to   { --spread: 90px; transform: rotateX(54deg) rotateZ(-6deg); }
+  }
+  .stack3d {
+    animation: stack-open linear both;
+    animation-timeline: --stack;
+    animation-range: contain 0% contain 100%;
+  }
+}
+
+@media (max-width: 720px) {
+  .stack3d-wrap { height: 220vh; }
+  .stack3d-scene { height: 280px; }
+  .layer { inset: 80px 0 auto; height: 120px; padding: 0 var(--space-4); font-size: var(--text-sm); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .stack3d-wrap { height: auto; }
+  .stack3d-sticky { position: static; height: auto; padding-block: var(--space-7); }
+  .stack3d { animation: none; --spread: 60px; }
+  .scroll-progress { display: none; }
+}

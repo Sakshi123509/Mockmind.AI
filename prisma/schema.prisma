@@ -39,6 +39,7 @@ model Resume {
   isActive           Boolean  @default(true)
   createdAt          DateTime @default(now())
   rewritten          Json?
+  links              Json?
 
   analyses ResumeAnalysis[]
   @@index([userId])

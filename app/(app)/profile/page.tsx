@@ -591,10 +591,6 @@ export default function ProfilePage() {
 
   const header = (
     <div className="pf-top">
-      <Link href="/" className="logo display">
-        <span className="logo-mark" aria-hidden="true" />
-        MockMind
-      </Link>
       <Link href="/" className="pf-back">
         Back to home
       </Link>

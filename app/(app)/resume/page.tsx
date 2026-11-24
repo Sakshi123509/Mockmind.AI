@@ -1,5 +1,5 @@
 "use client";
-// app/(app)/resume/page.tsx — Resume Studio: upload, ATS score, rewrite, interview.
+// Resume Studio: upload, ATS report (tabs), rewrite, interview.
 
 import {
   useCallback,
@@ -7,14 +7,21 @@ import {
   useRef,
   useState,
   type DragEvent,
-  type ReactNode,
 } from "react";
 import Link from "next/link";
 import {
+  BarChart3,
+  Check,
+  Copy,
   Download,
+  Eye,
   FileText,
+  Key,
+  LayoutGrid,
+  ListChecks,
   Loader2,
   Mic,
+  PenLine,
   RefreshCw,
   UploadCloud,
   Wand2,
@@ -25,17 +32,35 @@ import { ROLES } from "@/lib/roles";
 import "./resume.css";
 
 /* ───────── types + helpers ───────── */
+type Priority = "High" | "Medium" | "Low";
+
 type AtsFeedback = {
   overallScore: number;
   role?: string;
-  sections: Record<
-    "impact" | "skills" | "structure" | "clarity" | "roleFit",
-    number
-  >;
-  strengths: string[];
-  weaknesses: string[];
+  categories: {
+    key: string;
+    label: string;
+    score: number;
+    max: number;
+    evidence: string;
+    deductions: string;
+  }[];
+  strengths: { title: string; evidence: string }[];
+  issues: {
+    title: string;
+    evidence: string;
+    problem: string;
+    whyItMatters: string;
+    fix: string;
+    priority: Priority;
+    rewrite?: string;
+  }[];
   missingKeywords: string[];
-  suggestions: string[];
+  recruiter: {
+    firstImpression: string;
+    attracts: string[];
+    concerns: string[];
+  };
 };
 
 type ResumeData = {
@@ -44,6 +69,7 @@ type ResumeData = {
     id: string;
     fileName: string;
     createdAt: string;
+    hasRewrite?: boolean;
     analyses: {
       atsScore: number;
       feedback: AtsFeedback | null;
@@ -52,20 +78,13 @@ type ResumeData = {
   } | null;
 };
 
-const SECTION_ORDER = [
-  "impact",
-  "skills",
-  "structure",
-  "clarity",
-  "roleFit",
-] as const;
-const SECTION_LABEL: Record<(typeof SECTION_ORDER)[number], string> = {
-  impact: "Impact",
-  skills: "Skills",
-  structure: "Structure",
-  clarity: "Clarity",
-  roleFit: "Role fit",
-};
+type TabKey =
+  | "overview"
+  | "breakdown"
+  | "fixes"
+  | "keywords"
+  | "recruiter"
+  | "rewrite";
 
 const tone = (n: number) => (n >= 80 ? "good" : n >= 60 ? "mid" : "low");
 const verdict = (n: number) =>
@@ -78,7 +97,11 @@ const niceDate = (d: string) =>
     year: "numeric",
   });
 
-type Msg = { ok: boolean; text: ReactNode } | null;
+// the report is only shown when it has the current format; older saved results get re-scored
+const isCurrent = (f: AtsFeedback | null | undefined): f is AtsFeedback =>
+  !!f && Array.isArray(f.categories) && !!f.recruiter;
+
+type Msg = { ok: boolean; text: string } | null;
 
 /* ───────── page ───────── */
 export default function ResumePage() {
@@ -90,6 +113,9 @@ export default function ResumePage() {
   const [drag, setDrag] = useState(false);
   const [msg, setMsg] = useState<Msg>(null);
   const [role, setRole] = useState("");
+  const [tab, setTab] = useState<TabKey>("overview");
+  const [filter, setFilter] = useState<"All" | Priority>("All");
+  const [copied, setCopied] = useState<number | null>(null);
   const autoRan = useRef(false);
 
   const reload = useCallback(async () => {
@@ -130,9 +156,19 @@ export default function ResumePage() {
     if (data && !role) setRole(data.targetRole ?? ROLES[0]);
   }, [data, role]);
 
-  // resume exists but was never scored (e.g. uploaded from the profile page)
+  // keep the Download button in sync with what is saved in the database
   useEffect(() => {
-    if (data?.resume && data.resume.analyses.length === 0 && !autoRan.current) {
+    if (data?.resume?.hasRewrite !== undefined)
+      setRewritten(!!data.resume.hasRewrite);
+  }, [data]);
+
+  // resume exists but was never scored, or was scored in an older format
+  useEffect(() => {
+    if (
+      data?.resume &&
+      !isCurrent(data.resume.analyses[0]?.feedback) &&
+      !autoRan.current
+    ) {
       autoRan.current = true;
       void analyze(data.targetRole ?? ROLES[0]);
     }
@@ -180,18 +216,22 @@ export default function ResumePage() {
       setRewritten(true);
       setMsg({
         ok: true,
-        text: (
-          <>
-            Your resume was written.
-            <br />
-            Download it as a PDF.
-          </>
-        ),
+        text: "Your resume was rewritten. Download it as a PDF.",
       });
     } catch (e) {
       setMsg({ ok: false, text: errMsg(e) });
     } finally {
       setRewriting(false);
+    }
+  }
+
+  async function copyText(t: string, i: number) {
+    try {
+      await navigator.clipboard.writeText(t);
+      setCopied(i);
+      setTimeout(() => setCopied(null), 1500);
+    } catch {
+      /* clipboard blocked: ignore */
     }
   }
 
@@ -213,10 +253,51 @@ export default function ResumePage() {
 
   const resume = data.resume;
   const analysis = resume?.analyses[0];
-  const f = analysis?.feedback ?? null;
+  const f = isCurrent(analysis?.feedback) ? analysis!.feedback : null;
   const hasReport = !!f && !!analysis;
-
   const disabled = scoring || busy || rewriting;
+
+  const issues = f?.issues ?? [];
+  const high = issues.filter((i) => i.priority === "High").length;
+  const rewrites = issues.filter((i) => i.rewrite);
+  const shown =
+    filter === "All" ? issues : issues.filter((i) => i.priority === filter);
+  const reportRole = f?.role ?? role;
+
+  const lede = !f
+    ? ""
+    : high > 0
+      ? `${high} critical ${high === 1 ? "fix" : "fixes"} and ${issues.length - high} smaller improvements for ${reportRole}.`
+      : `No critical problems found. ${issues.length} smaller improvements for ${reportRole}.`;
+
+  const tabs: {
+    key: TabKey;
+    label: string;
+    icon: React.ReactNode;
+    count?: number;
+  }[] = [
+    { key: "overview", label: "Overview", icon: <LayoutGrid size={16} /> },
+    { key: "breakdown", label: "Breakdown", icon: <BarChart3 size={16} /> },
+    {
+      key: "fixes",
+      label: "Fixes",
+      icon: <ListChecks size={16} />,
+      count: issues.length,
+    },
+    {
+      key: "keywords",
+      label: "Keywords",
+      icon: <Key size={16} />,
+      count: f?.missingKeywords.length,
+    },
+    { key: "recruiter", label: "Recruiter", icon: <Eye size={16} /> },
+    {
+      key: "rewrite",
+      label: "Rewrite",
+      icon: <PenLine size={16} />,
+      count: rewrites.length,
+    },
+  ];
 
   return (
     <main className={`container-x rs-page${hasReport ? " is-wide" : ""}`}>
@@ -225,7 +306,7 @@ export default function ResumePage() {
           Know how your resume performs before recruiters do.
         </h1>
         <p>
-          Scored for <b>{f?.role ?? role ?? "a software developer role"}</b>.{" "}
+          Scored for <b>{f?.role ?? (role || "a software developer role")}</b>.{" "}
           {!data.targetRole && (
             <>
               <Link href="/profile">Set your target role</Link> for a more
@@ -297,11 +378,19 @@ export default function ResumePage() {
           )}
           {scoring && (
             <p className="rs-help">
-              <Loader2 size={14} className="rs-spin" /> Scoring your resume…
-              this takes a few seconds.
+              <Loader2 size={14} className="rs-spin" /> Analysing your resume…
+              this can take up to 30 seconds.
             </p>
           )}
-
+          {resume && !hasReport && !scoring && (
+            <button
+              className="rs-btn rs-btn-block"
+              onClick={() => analyze()}
+              disabled={disabled}
+            >
+              <RefreshCw size={16} /> Analyze resume
+            </button>
+          )}
           {hasReport && (
             <div className="rs-actions">
               <button
@@ -347,23 +436,25 @@ export default function ResumePage() {
         {/* right: the report */}
         {hasReport && f && analysis && (
           <section className="glass rs-card rs-report fade-up">
-            <div className="rs-score">
+            {/* summary header */}
+            <div className="rs-hero">
               <div
                 className={`rs-ring ${tone(f.overallScore)}`}
                 style={{ ["--p" as string]: f.overallScore }}
                 role="img"
-                aria-label={`ATS score ${f.overallScore} out of 100`}
+                aria-label={`Score ${f.overallScore} out of 100`}
               >
                 <b>{f.overallScore}</b>
               </div>
-              <div>
+              <div className="rs-hero-text">
                 <h2 className="display">
-                  ATS score: {verdict(f.overallScore)}
+                  {verdict(f.overallScore)} <span>· {f.overallScore}/100</span>
                 </h2>
                 <p className="rs-help">
-                  {f.role ? `For ${f.role} · ` : ""}Scored{" "}
+                  For <span>{reportRole}</span> · Scored{" "}
                   {niceDate(analysis.createdAt)}
                 </p>
+                <p className="rs-lede">{lede}</p>
               </div>
               <button
                 className="rs-btn"
@@ -375,63 +466,346 @@ export default function ResumePage() {
               </button>
             </div>
 
-            <div className="rs-bars">
-              {SECTION_ORDER.map((k) => (
-                <div key={k} className="rs-bar">
-                  <span>{SECTION_LABEL[k]}</span>
-                  <div className="rs-track">
-                    <i
-                      className={tone(f.sections[k])}
-                      style={{ width: `${f.sections[k]}%` }}
-                    />
-                  </div>
-                  <b>{f.sections[k]}</b>
-                </div>
+            {/* stat cards */}
+            <div className="rs-stats">
+              <button
+                className="rs-stat good"
+                onClick={() => setTab("overview")}
+              >
+                <strong>{f.strengths.length}</strong>
+                <span>Strengths found</span>
+                <small>View details →</small>
+              </button>
+              <button
+                className="rs-stat danger"
+                onClick={() => {
+                  setFilter("High");
+                  setTab("fixes");
+                }}
+              >
+                <strong>{high}</strong>
+                <span>Critical fixes</span>
+                <small>View details →</small>
+              </button>
+              <button
+                className="rs-stat warn"
+                onClick={() => {
+                  setFilter("All");
+                  setTab("fixes");
+                }}
+              >
+                <strong>{issues.length}</strong>
+                <span>All improvements</span>
+                <small>View details →</small>
+              </button>
+              <button
+                className="rs-stat info"
+                onClick={() => setTab("keywords")}
+              >
+                <strong>{f.missingKeywords.length}</strong>
+                <span>Missing keywords</span>
+                <small>View details →</small>
+              </button>
+            </div>
+
+            {/* tabs */}
+            <div
+              className="rs-tabs"
+              role="tablist"
+              aria-label="Report sections"
+            >
+              {tabs.map((t) => (
+                <button
+                  key={t.key}
+                  role="tab"
+                  aria-selected={tab === t.key}
+                  className={`rs-tab${tab === t.key ? " on" : ""}`}
+                  onClick={() => setTab(t.key)}
+                >
+                  {t.icon}
+                  <span>{t.label}</span>
+                  {!!t.count && <em>{t.count}</em>}
+                </button>
               ))}
             </div>
 
-            <div className="rs-cols">
-              <div>
-                <h3 className="display">Strengths</h3>
-                <ul className="rs-list good">
-                  {f.strengths.map((s, i) => (
-                    <li key={i}>{s}</li>
-                  ))}
-                </ul>
-              </div>
-              <div>
-                <h3 className="display">To improve</h3>
-                <ul className="rs-list warn">
-                  {f.weaknesses.map((s, i) => (
-                    <li key={i}>{s}</li>
-                  ))}
-                </ul>
-              </div>
+            <div className="rs-panel" role="tabpanel">
+              {/* OVERVIEW */}
+              {tab === "overview" && (
+                <div className="rs-cols">
+                  <div>
+                    <h3 className="display">Fix these first</h3>
+                    {issues.length === 0 ? (
+                      <p className="rs-help">Nothing to fix. Nice work.</p>
+                    ) : (
+                      <ol className="rs-top3">
+                        {issues.slice(0, 3).map((it, i) => (
+                          <li key={i}>
+                            <span
+                              className={`rs-pri ${it.priority.toLowerCase()}`}
+                            >
+                              {it.priority}
+                            </span>
+                            <div>
+                              <b>{it.title}</b>
+                              <p>{it.fix}</p>
+                            </div>
+                          </li>
+                        ))}
+                      </ol>
+                    )}
+                    {issues.length > 3 && (
+                      <button
+                        className="rs-link"
+                        onClick={() => {
+                          setFilter("All");
+                          setTab("fixes");
+                        }}
+                      >
+                        See all {issues.length} fixes →
+                      </button>
+                    )}
+                  </div>
+                  <div>
+                    <h3 className="display">What is working</h3>
+                    <ul className="rs-list good">
+                      {f.strengths.map((st, i) => (
+                        <li key={i}>
+                          <b>{st.title}</b>
+                          {st.evidence && (
+                            <span className="rs-quote">{st.evidence}</span>
+                          )}
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                </div>
+              )}
+
+              {/* BREAKDOWN */}
+              {tab === "breakdown" && (
+                <div className="rs-bars">
+                  {f.categories.map((c) => {
+                    const pct = Math.round((c.score / c.max) * 100);
+                    return (
+                      <details key={c.key} className="rs-cat">
+                        <summary>
+                          <span>{c.label}</span>
+                          <div className="rs-track">
+                            <i
+                              className={tone(pct)}
+                              style={{ width: `${pct}%` }}
+                            />
+                          </div>
+                          <b>
+                            {c.score}/{c.max}
+                          </b>
+                        </summary>
+                        <div className="rs-cat-body">
+                          {c.evidence && (
+                            <p>
+                              <span className="rs-k">Evidence</span>{" "}
+                              {c.evidence}
+                            </p>
+                          )}
+                          {c.deductions && (
+                            <p>
+                              <span className="rs-k">Why points were lost</span>{" "}
+                              {c.deductions}
+                            </p>
+                          )}
+                        </div>
+                      </details>
+                    );
+                  })}
+                  <p className="rs-help">
+                    Click a row to see the evidence behind the score.
+                  </p>
+                </div>
+              )}
+
+              {/* FIXES */}
+              {tab === "fixes" && (
+                <div>
+                  <div className="rs-chipbar">
+                    {(["All", "High", "Medium", "Low"] as const).map((k) => (
+                      <button
+                        key={k}
+                        className={`rs-fchip${filter === k ? " on" : ""}`}
+                        onClick={() => setFilter(k)}
+                      >
+                        {k}
+                        <em>
+                          {k === "All"
+                            ? issues.length
+                            : issues.filter((i) => i.priority === k).length}
+                        </em>
+                      </button>
+                    ))}
+                  </div>
+                  {shown.length === 0 ? (
+                    <p className="rs-help">No fixes in this group.</p>
+                  ) : (
+                    <div className="rs-issues">
+                      {shown.map((it, i) => (
+                        <details
+                          key={i}
+                          className={`rs-issue ${it.priority.toLowerCase()}`}
+                        >
+                          <summary>
+                            <span
+                              className={`rs-pri ${it.priority.toLowerCase()}`}
+                            >
+                              {it.priority}
+                            </span>
+                            <div>
+                              <b>{it.title}</b>
+                              <p>{it.fix}</p>
+                            </div>
+                          </summary>
+                          <div className="rs-issue-body">
+                            {it.evidence && (
+                              <div>
+                                <span className="rs-k">From your resume</span>
+                                <blockquote className="rs-quote">
+                                  {it.evidence}
+                                </blockquote>
+                              </div>
+                            )}
+                            {it.problem && (
+                              <p>
+                                <span className="rs-k">What is wrong</span>{" "}
+                                {it.problem}
+                              </p>
+                            )}
+                            {it.whyItMatters && (
+                              <p>
+                                <span className="rs-k">Why it matters</span>{" "}
+                                {it.whyItMatters}
+                              </p>
+                            )}
+                            {it.rewrite && (
+                              <div className="rs-rewrite">
+                                <span className="rs-k">Suggested rewrite</span>
+                                <p>{it.rewrite}</p>
+                              </div>
+                            )}
+                          </div>
+                        </details>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              )}
+
+              {/* KEYWORDS */}
+              {tab === "keywords" && (
+                <div>
+                  <h3 className="display">
+                    Keywords for {reportRole} not found in your resume
+                  </h3>
+                  {f.missingKeywords.length === 0 ? (
+                    <p className="rs-help">
+                      No important keywords look missing.
+                    </p>
+                  ) : (
+                    <div className="rs-chips">
+                      {f.missingKeywords.map((k) => (
+                        <span key={k} className="rs-chip">
+                          {k}
+                        </span>
+                      ))}
+                    </div>
+                  )}
+                  <p className="rs-help">
+                    Add a keyword only if you have really used it. Listing
+                    skills you cannot explain in an interview hurts more than it
+                    helps.
+                  </p>
+                </div>
+              )}
+
+              {/* RECRUITER */}
+              {tab === "recruiter" && (
+                <div className="rs-recruiter">
+                  {f.recruiter.firstImpression && (
+                    <blockquote className="rs-impression">
+                      {f.recruiter.firstImpression}
+                    </blockquote>
+                  )}
+                  <div className="rs-cols">
+                    <div>
+                      <h3 className="display">What would attract them</h3>
+                      <ul className="rs-list good">
+                        {f.recruiter.attracts.map((s, i) => (
+                          <li key={i}>{s}</li>
+                        ))}
+                      </ul>
+                    </div>
+                    <div>
+                      <h3 className="display">What might concern them</h3>
+                      <ul className="rs-list warn">
+                        {f.recruiter.concerns.map((s, i) => (
+                          <li key={i}>{s}</li>
+                        ))}
+                      </ul>
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              {/* REWRITE */}
+              {tab === "rewrite" && (
+                <div>
+                  <h3 className="display">Suggested rewrites</h3>
+                  {rewrites.length === 0 ? (
+                    <p className="rs-help">
+                      No line-level rewrites were suggested for this resume.
+                    </p>
+                  ) : (
+                    <div className="rs-issues">
+                      {rewrites.map((it, i) => (
+                        <div key={i} className="rs-rw">
+                          <b>{it.title}</b>
+                          {it.evidence && (
+                            <div>
+                              <span className="rs-k">Before</span>
+                              <blockquote className="rs-quote">
+                                {it.evidence}
+                              </blockquote>
+                            </div>
+                          )}
+                          <div className="rs-rewrite">
+                            <span className="rs-k">After</span>
+                            <p>{it.rewrite}</p>
+                            <button
+                              className="rs-copy"
+                              onClick={() => copyText(it.rewrite!, i)}
+                            >
+                              {copied === i ? (
+                                <Check size={14} />
+                              ) : (
+                                <Copy size={14} />
+                              )}
+                              {copied === i ? "Copied" : "Copy"}
+                            </button>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                  <p className="rs-help">
+                    Replace every [x] with a real number from your own work
+                    before you use a rewrite. Nothing here is added as a fact.
+                  </p>
+                </div>
+              )}
             </div>
 
-            {f.suggestions?.length > 0 && (
-              <div>
-                <h3 className="display">What to fix first</h3>
-                <ol className="rs-steps">
-                  {f.suggestions.map((s, i) => (
-                    <li key={i}>{s}</li>
-                  ))}
-                </ol>
-              </div>
-            )}
-
-            {f.missingKeywords.length > 0 && (
-              <div>
-                <h3 className="display">Missing keywords</h3>
-                <div className="rs-chips">
-                  {f.missingKeywords.map((k) => (
-                    <span key={k} className="rs-chip">
-                      {k}
-                    </span>
-                  ))}
-                </div>
-              </div>
-            )}
+            <p className="rs-foot">
+              This is an estimated evaluation, not a score generated by any
+              company&apos;s ATS software.
+            </p>
           </section>
         )}
       </div>

@@ -4,6 +4,7 @@ import { getDbUser } from "@/lib/db-user";
 import { prisma } from "@/lib/prisma";
 import { chunkResume } from "@/lib/resume-chunks";
 import { index } from "@/lib/pinecone";
+import { extractLinks } from "@/lib/pdf-links";
 
 export const runtime = "nodejs";
 
@@ -41,6 +42,8 @@ export async function POST(req: Request) {
   try {
     const bytes = new Uint8Array(await file.arrayBuffer());
     const pdf = await getDocumentProxy(bytes);
+    const links = await extractLinks(pdf);
+    console.log("links found:", links); // temporary, to see it in the terminal
     const { text: pages } = await extractText(pdf, { mergePages: true });
     const text = (Array.isArray(pages) ? pages.join("\n") : pages).trim();
 
@@ -63,6 +66,7 @@ export async function POST(req: Request) {
           userId: user.id,
           fileName: file.name.slice(0, 120),
           text,
+          links
         },
       });
     });
