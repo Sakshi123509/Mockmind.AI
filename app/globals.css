@@ -4,12 +4,14 @@
    If you use Tailwind v4, put  @import "tailwindcss";  on the very first line.
    ========================================================================== */
 
+@import "tailwindcss";
 @import "./theme.css";
 @import "./landing.css";
+
 /* --------------------------------------------------------------------------
    1. Reset
    -------------------------------------------------------------------------- */
-
+@layer base {
 *,
 *::before,
 *::after {
@@ -791,4 +793,6 @@ tbody tr:hover { background: var(--surface); }
   .app-nav-mobile { display: flex; }
   .app-nav-inner { gap: var(--space-3); }
   .app-nav-right { margin-left: auto; }
+}
+
 }

@@ -1,6 +1,5 @@
 import Link from "next/link";
-import { UserButton, Show } from "@clerk/nextjs";
-import NavUserButton from "@/components/NavUserButton/page";
+import { Show } from "@clerk/nextjs";
 
 import {
   ArrowRight,
@@ -344,7 +343,7 @@ export default function HomePage() {
       </header>
 
       <main className="container-x">
-        <CardSpotlight/>
+        <CardSpotlight />
         {/* ───────── hero ───────── */}
         <section className="hero-center">
           <span className="chip fade-up">
@@ -429,31 +428,45 @@ export default function HomePage() {
           ))}
         </section>
         {/* ───────── 3D scroll stack ───────── */}
-<section className="stack3d-wrap" aria-label="How MockMind layers connect">
-  <div className="stack3d-sticky">
-    <div className="center-head">
-      <span className="chip">One connected stack</span>
-      <h2 className="display">Every tool feeds the next one</h2>
-    </div>
-
-    <div className="stack3d-scene" aria-hidden="true">
-      <div className="stack3d">
-        <div className="layer" style={css({ "--i": 0 })}>
-          <span><FileText size={20} /> Resume Studio</span><b>ATS 82</b>
-        </div>
-        <div className="layer" style={css({ "--i": 1 })}>
-          <span><Mic size={20} /> Interview Arena</span><b>7.4 / 10</b>
-        </div>
-        <div className="layer" style={css({ "--i": 2 })}>
-          <span><Code size={20} /> Code Tutor</span><b>3 bugs fixed</b>
-        </div>
-        <div className="layer" style={css({ "--i": 3 })}>
-          <span><TrendingUp size={20} /> Readiness</span><b>76</b>
-        </div>
-      </div>
-    </div>
-  </div>
-</section>
+        <section
+          className="stack3d-wrap"
+          aria-label="How MockMind layers connect"
+        >
+          <div className="stack3d-sticky">
+            <div className="center-head">
+              <span className="chip">One connected stack</span>
+              <h2 className="display">Every tool feeds the next one</h2>
+            </div>
+            <div className="stack3d-scene" aria-hidden="true">
+              <div className="stack3d">
+                <div className="layer" style={css({ "--i": 0 })}>
+                  <span>
+                    <FileText size={20} /> Resume Studio
+                  </span>
+                  <b>ATS 82</b>
+                </div>
+                <div className="layer" style={css({ "--i": 1 })}>
+                  <span>
+                    <Mic size={20} /> Interview Arena
+                  </span>
+                  <b>7.4 / 10</b>
+                </div>
+                <div className="layer" style={css({ "--i": 2 })}>
+                  <span>
+                    <Code size={20} /> Code Tutor
+                  </span>
+                  <b>3 bugs fixed</b>
+                </div>
+                <div className="layer" style={css({ "--i": 3 })}>
+                  <span>
+                    <TrendingUp size={20} /> Readiness
+                  </span>
+                  <b>76</b>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
 
         {/* ───────── round styles ───────── */}
         <section className="section" style={{ paddingBottom: 0 }}>

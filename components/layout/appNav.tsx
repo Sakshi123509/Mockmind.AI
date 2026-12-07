@@ -12,7 +12,7 @@ const LINKS = [
   { href: "/interview", label: "Interview" },
   { href: "/code-tutor", label: "Code Tutor" },
   { href: "/coach", label: "Coach" },
-  { href: "/assesments", label: "Assessments" }, // rename the folder to /assessments later and update this
+  { href: "/assessments", label: "Assessments" }, 
 ];
 
 export default function AppNav() {

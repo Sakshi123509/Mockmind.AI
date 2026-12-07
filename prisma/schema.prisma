@@ -7,41 +7,43 @@ datasource db {
   provider = "postgresql"
 }
 
-
 model User {
-  id         String   @id @default(cuid())
-  clerkId    String   @unique
-  email      String?  @unique
-  phone      String?
-  firstName  String?
-  lastName   String?
-  imageUrl   String?
-  college    String?
-  targetRole String?
-  gradYear   Int?
-  onboarded  Boolean  @default(false)
-  resumes    Resume[]
-  createdAt  DateTime @default(now())
-  updatedAt  DateTime @updatedAt
-  githubUrl   String?
-  linkedinUrl String?
+  id                String             @id @default(cuid())
+  clerkId           String             @unique
+  email             String?            @unique
+  phone             String?
+  firstName         String?
+  lastName          String?
+  imageUrl          String?
+  college           String?
+  targetRole        String?
+  gradYear          Int?
+  onboarded         Boolean            @default(false)
+  resumes           Resume[]
+  createdAt         DateTime           @default(now())
+  updatedAt         DateTime           @updatedAt
+  githubUrl         String?
+  linkedinUrl       String?
+  interviewSessions InterviewSession[]
 }
 
 model Resume {
-  id                 String   @id @default(cuid())
+  id                 String    @id @default(cuid())
   userId             String
-  user               User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  user               User      @relation(fields: [userId], references: [id], onDelete: Cascade)
   fileName           String
-  text               String?  @db.Text
+  text               String?   @db.Text
   atsScore           Int?
   interviewQuestions Json?
   indexedAt          DateTime?
-  isActive           Boolean  @default(true)
-  createdAt          DateTime @default(now())
+  isActive           Boolean   @default(true)
+  createdAt          DateTime  @default(now())
   rewritten          Json?
   links              Json?
 
-  analyses ResumeAnalysis[]
+  analyses          ResumeAnalysis[]
+  interviewSessions InterviewSession[]
+
   @@index([userId])
 }
 
@@ -54,4 +56,87 @@ model ResumeAnalysis {
   feedback  Json?
 
   @@index([resumeId])
+}
+
+enum InterviewMode {
+  RESUME // questions come from the student's own resume chunks
+  ROLE // questions come from the role knowledge base (MERN, Java, DevOps ...)
+  DSA // easy / medium / hard problems
+  HR // HR bank plus AI scenario questions
+}
+
+enum Difficulty {
+  EASY
+  MEDIUM
+  HARD
+}
+
+enum SessionStatus {
+  IN_PROGRESS
+  COMPLETED
+  ABANDONED
+}
+
+model InterviewSession {
+  id     String @id @default(cuid())
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  // SetNull: deleting a resume must not delete the interview history
+  resumeId String?
+  resume   Resume? @relation(fields: [resumeId], references: [id], onDelete: SetNull)
+
+  mode           InterviewMode
+  role           String?
+  difficulty     Difficulty? // used by DSA mode
+  totalQuestions Int           @default(8)
+  status         SessionStatus @default(IN_PROGRESS)
+  startedAt      DateTime      @default(now())
+  endedAt        DateTime?
+
+  // the report, filled in by /api/interview/finish
+  overallScore Int? // 0 to 100
+  summary      String?  @db.Text
+  strengths    String[]
+  improvements String[]
+  domainScores Json? // for example { "React": 7.5, "Node.js": 6 }
+
+  questions InterviewQuestion[]
+
+  @@index([userId, startedAt])
+  @@index([userId, status]) // find the student's unfinished session quickly
+}
+
+// One question and its answer, kept on the same row
+model InterviewQuestion {
+  id        String           @id @default(cuid())
+  sessionId String
+  session   InterviewSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+
+  order      Int // 1, 2, 3 ...
+  phase      String? // "projects", "skills", "hr" ...
+  topic      String? // tag used for weak-topic tracking and to avoid repeats
+  difficulty Difficulty?
+
+  // written when the question is generated
+  question       String   @db.Text
+  expectedAnswer String?  @db.Text
+  mustMention    String[] // scoring checklist (the "Must mention" points of the knowledge card)
+  sourceIds      String[] // Pinecone chunk ids this question was based on
+
+  // written when the student answers
+  answer       String?   @db.Text
+  answeredAt   DateTime?
+  timeTakenSec Int?
+  inputMode    String? // "voice" | "text"
+  score        Int? // 0 to 10 for this answer
+  rubric Json? // { technical, approach, clarity, relevance }, each 0 to 10
+  feedback     String?   @db.Text
+  missedPoints String[] // which mustMention points the answer did not cover
+  voiceMetrics Json? // pace, filler words, pauses
+
+  createdAt DateTime @default(now())
+
+  @@unique([sessionId, order]) // the same question number can never be created twice
+  @@index([sessionId])
 }
