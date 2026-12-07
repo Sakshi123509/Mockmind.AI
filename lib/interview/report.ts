@@ -105,7 +105,7 @@ Reply with JSON only: {"summary":"2 to 3 sentences","strengths":["up to 3 short,
       `${stats.answered} answered. Technical ${stats.rubric.technical}, approach ${stats.rubric.approach}, ` +
       `clarity ${stats.rubric.clarity}, relevance ${stats.rubric.relevance} (each out of 10).\n\n${lines}`;
 
-    const out = schema.parse(await chatJson({ system, user, maxTokens: 700 }));
+    const out = schema.parse(await chatJson({ system, user, maxTokens: 700, temperature: 0.4 }));
     return {
       summary: `${label} ${out.summary}`.trim(),
       strengths: out.strengths.length ? out.strengths : fallback.strengths,

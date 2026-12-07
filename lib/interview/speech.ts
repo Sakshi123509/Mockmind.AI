@@ -8,7 +8,9 @@
  */
 
 const keep = new Set<SpeechSynthesisUtterance>();
-
+export function stopSpeaking() {
+  window.speechSynthesis.cancel();
+}
 export const hasSpeech = () =>
   typeof window !== "undefined" && "speechSynthesis" in window;
 
@@ -110,14 +112,14 @@ export function speak(
     synth.speak(u);
   };
 
-  synth.cancel();
+  stopSpeaking();
   window.setTimeout(() => run(0), 140);
 
   // never get stuck if the browser never reports the end
   guard = window.setTimeout(
     () => {
       cancelled = true;
-      synth.cancel();
+      stopSpeaking();
       finish(true);
     },
     Math.max(8000, text.length * 130 + 3000),
@@ -127,7 +129,7 @@ export function speak(
     done,
     cancel: () => {
       cancelled = true;
-      synth.cancel();
+      stopSpeaking();
       finish(false);
     },
   };

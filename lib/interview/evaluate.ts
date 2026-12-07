@@ -9,8 +9,15 @@ export type Evaluation = {
   missedPoints: string[];
 };
 
-const num = z.coerce.number().default(0).transform((n) => Math.max(0, Math.min(10, Math.round(n))));
-const text = (max: number) => z.string().default("").transform((s) => s.trim().slice(0, max));
+const num = z.coerce
+  .number()
+  .default(0)
+  .transform((n) => Math.max(0, Math.min(10, Math.round(n))));
+const text = (max: number) =>
+  z
+    .string()
+    .default("")
+    .transform((s) => s.trim().slice(0, max));
 
 const schema = z.object({
   covered: z.array(z.string()).default([]),
@@ -28,7 +35,12 @@ const schema = z.object({
  *  - approach, clarity and relevance come from the model, but with written anchors (10 = excellent).
  *  - the final score is a weighted sum computed here, so the model cannot hand out a vague "7 out of 10".
  */
-const WEIGHTS = { technical: 0.55, approach: 0.15, clarity: 0.15, relevance: 0.15 };
+const WEIGHTS = {
+  technical: 0.55,
+  approach: 0.15,
+  clarity: 0.15,
+  relevance: 0.15,
+};
 export const scoreFromRubric = (r: Rubric) =>
   Math.max(
     0,
@@ -52,8 +64,30 @@ const norm = (s: string) =>
     .replace(/[^a-z0-9 ]+/g, " ")
     .replace(/\s+/g, " ")
     .trim();
-const STOP = new Set(["the", "and", "for", "with", "that", "this", "are", "you", "your", "how", "what", "why", "when", "can", "its", "from", "into", "than"]);
-const tokens = (s: string) => norm(s).split(" ").filter((w) => w.length > 2 && !STOP.has(w));
+const STOP = new Set([
+  "the",
+  "and",
+  "for",
+  "with",
+  "that",
+  "this",
+  "are",
+  "you",
+  "your",
+  "how",
+  "what",
+  "why",
+  "when",
+  "can",
+  "its",
+  "from",
+  "into",
+  "than",
+]);
+const tokens = (s: string) =>
+  norm(s)
+    .split(" ")
+    .filter((w) => w.length > 2 && !STOP.has(w));
 
 function sameIdea(point: string, said: string): boolean {
   const p = norm(point);
@@ -68,16 +102,28 @@ function sameIdea(point: string, said: string): boolean {
 }
 
 export async function evaluateAnswer(
-  q: { question: string; expectedAnswer: string | null; mustMention: string[]; difficulty: Level | null; mode: Mode },
+  q: {
+    question: string;
+    expectedAnswer: string | null;
+    mustMention: string[];
+    difficulty: Level | null;
+    mode: Mode;
+  },
   answer: string,
 ): Promise<Evaluation> {
   // nothing worth scoring: skip the model call
   if (wordCount(answer) < 4) {
-    const zero: Rubric = { technical: 0, approach: 0, clarity: 0, relevance: 0 };
+    const zero: Rubric = {
+      technical: 0,
+      approach: 0,
+      clarity: 0,
+      relevance: 0,
+    };
     return {
       score: 0,
       rubric: zero,
-      feedback: "No real answer was given. Even a partial answer earns points, so try to explain your thinking out loud.",
+      feedback:
+        "No real answer was given. Even a partial answer earns points, so try to explain your thinking out loud.",
       missedPoints: q.mustMention,
     };
   }
@@ -105,19 +151,23 @@ Reply with JSON only, exactly this shape: {"covered":[""],"accuracy":0,"approach
     `MUST MENTION:\n${q.mustMention.map((m) => `- ${m}`).join("\n") || "- (none given)"}\n\n` +
     `<answer>\n${answer.slice(0, 3000)}\n</answer>`;
 
-  const parsed = schema.parse(await chatJson({ system, user, maxTokens: 900 }));
+  const parsed = schema.parse(await chatJson({ system, user, maxTokens: 900, temperature: 0.2 }));
 
   // which checklist points were covered (matched in code, so a reworded point still counts)
-  const hit = q.mustMention.map((p) => parsed.covered.some((c) => sameIdea(p, c)));
+  const hit = q.mustMention.map((p) =>
+    parsed.covered.some((c) => sameIdea(p, c)),
+  );
   const missedPoints = q.mustMention.filter((_, i) => !hit[i]);
 
   let technical: number;
   if (q.mustMention.length === 0) {
     technical = parsed.accuracy; // no checklist: use the accuracy alone
   } else if (parsed.covered.length === 0) {
-    technical = Math.min(parsed.accuracy, 6); // the model gave no list: do not punish or reward blindly
+    technical = parsed.accuracy;
   } else {
-    technical = Math.round((hit.filter(Boolean).length / q.mustMention.length) * parsed.accuracy);
+    technical = Math.round(
+      (hit.filter(Boolean).length / q.mustMention.length) * parsed.accuracy,
+    );
   }
 
   const rubric: Rubric = {

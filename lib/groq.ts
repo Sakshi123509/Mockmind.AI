@@ -20,7 +20,11 @@ export async function withRetry<T>(fn: () => Promise<T>): Promise<T> {
 
 // take the first { to the last } so code fences or a stray sentence do not break parsing
 export function extractJson(raw: string): unknown {
-  const s = raw.trim().replace(/^```(?:json)?/i, "").replace(/```$/, "").trim();
+  const s = raw
+    .trim()
+    .replace(/^```(?:json)?/i, "")
+    .replace(/```$/, "")
+    .trim();
   const a = s.indexOf("{");
   const b = s.lastIndexOf("}");
   if (a === -1 || b <= a) throw new Error("no JSON object in the reply");
@@ -37,6 +41,7 @@ export async function chatJson(opts: {
   user: string;
   maxTokens: number;
   attempts?: number;
+  temperature?: number;
 }): Promise<unknown> {
   const attempts = opts.attempts ?? 2;
   let last: unknown;
@@ -45,10 +50,12 @@ export async function chatJson(opts: {
       const completion = await withRetry(() =>
         groq.chat.completions.create({
           model: MODEL,
-          temperature: i === 0 ? 0.2 : 0.4,
+          temperature: opts.temperature ?? (i === 0 ? 0.8 : 0.9),
           max_completion_tokens: opts.maxTokens,
           // "reasoning_effort" exists only for the gpt-oss models; other models reject it
-          ...(MODEL.includes("gpt-oss") ? ({ reasoning_effort: "low" } as object) : {}),
+          ...(MODEL.includes("gpt-oss")
+            ? ({ reasoning_effort: "low" } as object)
+            : {}),
           messages: [
             { role: "system", content: opts.system },
             { role: "user", content: opts.user },
@@ -59,7 +66,10 @@ export async function chatJson(opts: {
     } catch (e) {
       last = e;
       if ((e as { status?: number }).status) throw e;
-      console.error(`AI reply was not valid JSON (attempt ${i + 1}):`, (e as Error).message);
+      console.error(
+        `AI reply was not valid JSON (attempt ${i + 1}):`,
+        (e as Error).message,
+      );
     }
   }
   throw last;

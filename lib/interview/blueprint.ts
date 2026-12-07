@@ -101,7 +101,18 @@ RULES
 - "expectedAnswer": 2 to 4 short sentences a strong fresher could say aloud.
 - "mustMention": 3 to 5 short points a good answer covers. This is the scoring checklist.
 - "topic": a short tag such as "React hooks" or "Teamwork". "sources": the labels of the excerpts or cards you used, for example ["k2"].
-- Never repeat or lightly reword a question from the "already asked" list.
+-  CRITICAL: ALREADY ASKED questions are forbidden.
+
+  If a new question has more than 40% semantic similarity
+with any previously asked question,
+generate an entirely different topic.
+
+Choose topics not present in the already asked list.
+
+For DSA:
+avoid the same algorithm,
+avoid the same data structure,
+avoid the same problem pattern.
 
 Reply with JSON only, exactly this shape, and nothing else:
 {"questions":[{"phase":"","topic":"","difficulty":"EASY|MEDIUM|HARD","question":"","expectedAnswer":"","mustMention":[""],"sources":[""]}]}`;
@@ -132,7 +143,7 @@ Reply with JSON only, exactly this shape, and nothing else:
 
   // two attempts: the model sometimes returns too few questions
   for (let attempt = 0; attempt < 2; attempt++) {
-    const raw = await chatJson({ system, user, maxTokens: 3500, attempts: 1 });
+    const raw = await chatJson({ system, user, maxTokens: 3500, attempts: 1, temperature: 0.85 });
     const parsed = schema.parse(raw);
 
     const questions = parsed.questions
@@ -151,8 +162,14 @@ Reply with JSON only, exactly this shape, and nothing else:
             .filter((x): x is string => !!x),
         }),
       );
+    const old = avoid.map((a) => a.toLowerCase().replace(/[^a-z0-9 ]/g, ""));
 
-    if (questions.length == count) return questions;
+    const unique = questions.filter((q) => {
+      const v = q.question.toLowerCase().replace(/[^a-z0-9 ]/g, "");
+
+      return !old.some((x) => x.includes(v) || v.includes(x));
+    });
+    if (unique.length === count) return unique;
     console.error(
       `Blueprint returned only ${questions.length} of ${count} questions (attempt ${attempt + 1})`,
     );

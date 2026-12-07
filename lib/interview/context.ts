@@ -136,7 +136,21 @@ export async function knowledgeCards(opts: {
         category: eq(tag.category),
       });
   } else if (mode === "DSA") {
-    const q = `${difficulty.toLowerCase()} data structures and algorithms interview problem`;
+    const variants = [
+      "array interview problem",
+      "linked list interview problem",
+      "stack interview problem",
+      "queue interview problem",
+      "binary tree interview problem",
+      "graph interview problem",
+      "hashing interview problem",
+      "dynamic programming interview problem",
+      "sorting interview problem",
+    ];
+
+    const seed = variants[Math.floor(Math.random() * variants.length)];
+
+    const q = `${difficulty.toLowerCase()} ${seed}`;
 
     hits = await search(ns, q, want, {
       category: eq("DSA"),
