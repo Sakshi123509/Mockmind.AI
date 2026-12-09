@@ -19,8 +19,6 @@ import {
   UploadCloud,
   User,
 } from "lucide-react";
-
-// @ts-expect-error CSS is handled by the Next.js bundler.
 import "./profile.css";
 
 /* ───────── types + helpers ───────── */

@@ -1,10 +1,7 @@
 import type { Metadata } from "next";
 import { ClerkProvider } from "@clerk/nextjs";
 import { Bricolage_Grotesque, Abel, JetBrains_Mono } from "next/font/google";
-
-// @ts-ignore -- Next.js resolves global CSS imports at build time.
 import "./globals.css";
-// @ts-ignore -- Next.js resolves global CSS imports at build time.
 import "./(auth)/auth.css";
 
 const bricolage = Bricolage_Grotesque({ subsets: ["latin"], variable: "--font-bricolage", display: "swap" });

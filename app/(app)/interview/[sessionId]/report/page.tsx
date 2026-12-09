@@ -7,8 +7,6 @@ import { flushSync } from "react-dom";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { ArrowRight, ChevronDown, Lightbulb, Minus, Printer, TrendingDown, TrendingUp } from "lucide-react";
-
-// @ts-expect-error CSS is handled by the Next.js bundler; no TypeScript declarations are needed.
 import "./report.css";
 
 /* ───────── types ───────── */

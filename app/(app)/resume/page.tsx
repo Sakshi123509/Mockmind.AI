@@ -27,8 +27,6 @@ import {
   Wand2,
 } from "lucide-react";
 import { ROLES } from "@/lib/roles";
-
-// @ts-expect-error CSS is handled by the Next.js bundler.
 import "./resume.css";
 
 /* ───────── types + helpers ───────── */

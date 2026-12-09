@@ -545,8 +545,6 @@ import { useRouter } from "next/navigation";
 import { AlertTriangle, CheckCircle2, Circle, Loader2, Mic } from "lucide-react";
 import VoiceScope, { type ScopePhase } from "@/components/interview/VoiceScope";
 import { ROLES, isRole } from "@/lib/roles";
-
-// @ts-expect-error CSS is handled by the Next.js bundler.
 import "./interview.css";
 
 /* ───────── data ───────── */

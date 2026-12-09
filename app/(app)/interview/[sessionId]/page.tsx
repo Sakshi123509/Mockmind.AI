@@ -1071,8 +1071,6 @@ import {
 } from "lucide-react";
 import CountUp from "@/components/interview/countUp";
 import { englishVoices, hasSpeech, loadVoices, pickVoice, speak, type Speaking } from "@/lib/interview/speech";
-
-// @ts-expect-error CSS is processed by Next.js; TypeScript has no declaration for this side-effect import.
 import "./interview-session.css";
 
 /* ───────── types ───────── */

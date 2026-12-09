@@ -25,6 +25,7 @@ model User {
   githubUrl         String?
   linkedinUrl       String?
   interviewSessions InterviewSession[]
+  codeTutorSessions CodeTutorSession[]
 }
 
 model Resume {
@@ -139,4 +140,28 @@ model InterviewQuestion {
 
   @@unique([sessionId, order]) // the same question number can never be created twice
   @@index([sessionId])
+}
+enum TutorPurpose {
+  EXPLAIN         // explain what the code does
+  FIND_ERRORS     // find the bugs and fix them
+  DSA_WALKTHROUGH // walk through a DSA solution with its complexity
+}
+
+/// One code the student pasted, and the lesson the tutor wrote for it.
+model CodeTutorSession {
+  id     String @id @default(cuid())
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  title       String       // short title written by the tutor, e.g. "Binary search on a sorted array"
+  language    String       // "JavaScript", "Python" ...
+  purpose     TutorPurpose
+  intent      String?      // what the student said the code should do (optional)
+  code        String       @db.Text
+  lesson      Json         // the whole lesson: summary, steps, issues, fixed code, interview answer ...
+  hasBugs     Boolean      @default(false)
+  conceptTags String[]     // used later for weak-topic tracking
+  createdAt   DateTime     @default(now())
+
+  @@index([userId, createdAt])
 }
